@@ -1,0 +1,6 @@
+{
+  "name": "tadeolescano.com — Sitio en diseño y producción",
+  "description": "Landing page interactiva de estado en diseño y producción para tadeolescano.com con efecto parallax multicapa y el minijuego arcade Atrapa el pulso.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
