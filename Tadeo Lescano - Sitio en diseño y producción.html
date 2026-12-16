@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tadeo Lescano | Sitio en diseño y producción</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #111827;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.35);
+            --accent-hover: #0ea5e9;
+            --danger: #f43f5e;
+            --danger-glow: rgba(244, 63, 94, 0.35);
+            --canvas-bg: #05080f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 90%, rgba(244, 63, 94, 0.05) 0%, transparent 40%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1.5rem;
+            text-align: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 460px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 2.25rem 1.75rem;
+            border-radius: 20px;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.6),
+                0 0 0 1px var(--card-border);
+            backdrop-filter: blur(12px);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 1.25rem;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            margin-bottom: 0.6rem;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.75rem;
+            line-height: 1.55;
+        }
+
+        .game-wrapper {
+            position: relative;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 1 / 1;
+            background: var(--canvas-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 2px 15px rgba(0, 0, 0, 0.8);
+            touch-action: none;
+            user-select: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 8, 15, 0.86);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .overlay-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        .overlay-score {
+            color: var(--accent);
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .overlay-record {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        button.play-btn {
+            background: linear-gradient(135deg, var(--accent), #0284c7);
+            color: #05080f;
+            border: none;
+            padding: 11px 28px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--accent-glow);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+            margin-top: 12px;
+        }
+
+        button.play-btn:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 6px 20px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        button.play-btn:active {
+            transform: scale(0.96);
+        }
+
+        .controls-hint {
+            margin-top: 1.15rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .key-cap {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-size: 0.72rem;
+            color: var(--text-main);
+        }
+
+        footer {
+            margin-top: 1.75rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="container">
+        <div class="badge">
+            <span class="pulse-dot"></span>
+            <span>tadeolescano.com</span>
+        </div>
+
+        <h1>Sitio en diseño y producción</h1>
+        <p class="subtitle">Estamos construyendo algo nuevo. Mientras ultimamos los detalles, intenta superar tu récord.</p>
+
+        <div class="game-wrapper" id="gameWrapper">
+            <canvas id="gameCanvas"></canvas>
+            
+            <div class="overlay" id="overlay">
+                <p class="overlay-title" id="overlayTitle">Atrapa el bloque</p>
+                <p class="overlay-score" id="finalScore"></p>
+                <p class="overlay-record" id="bestScoreDisplay"></p>
+                <button class="play-btn" id="startBtn">Jugar</button>
+            </div>
+        </div>
+
+        <p class="controls-hint">
+            <span>Mueve con ratón, dedo o</span>
+            <span class="key-cap">◀</span>
+            <span class="key-cap">▶</span>
+        </p>
+    </main>
+
+    <footer>
+        &copy; <span id="year"></span> Tadeo Lescano. Todos los derechos reservados.
+    </footer>
+
+    <script>
+        // Actualizar año automáticamente
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        const wrapper = document.getElementById('gameWrapper');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('overlay');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const finalScoreEl = document.getElementById('finalScore');
+        const bestScoreEl = document.getElementById('bestScoreDisplay');
+        const startBtn = document.getElementById('startBtn');
+
+        // Resolución lógica interna del canvas (cuadrado)
+        const LOGICAL_SIZE = 320;
+        let animationId = null;
+        let score = 0;
+        let bestScore = parseInt(localStorage.getItem('tl_block_highscore') || '0', 10);
+        let isPlaying = false;
+        let particles = [];
+
+        // Configuración del jugador (barra inferior)
+        const paddle = {
+            width: 74,
+            height: 12,
+            x: (LOGICAL_SIZE - 74) / 2,
+            y: LOGICAL_SIZE - 26,
+            speed: 6.5,
+            dx: 0
+        };
+
+        // Configuración del bloque que cae
+        const block = {
+            size: 18,
+            x: 0,
+            y: -20,
+            speed: 2.8,
+            rotation: 0,
+            rotSpeed: 0.03
+        };
+
+        // Ajustar el tamaño real del canvas al contenedor manteniendo nitidez Retina/HiDPI
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(canvas.width / LOGICAL_SIZE, canvas.height / LOGICAL_SIZE);
+            if (!isPlaying) drawScene();
+        }
+
+        // Generar partículas al atrapar un bloque
+        function spawnParticles(x, y, color) {
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: (Math.random() - 0.8) * 5,
+                    size: Math.random() * 3.5 + 1.5,
+                    alpha: 1,
+                    color: color
+                });
+            }
+        }
+
+        function resetBlock() {
+            const margin = 16;
+            block.x = margin + Math.random() * (LOGICAL_SIZE - block.size - margin * 2);
+            block.y = -block.size;
+            // Incrementar velocidad progresivamente con la puntuación
+            block.speed = 2.8 + Math.min(score * 0.16, 6.5);
+            block.rotation = 0;
+            block.rotSpeed = (Math.random() - 0.5) * 0.08;
+        }
+
+        function updateBestScoreUI() {
+            if (bestScore > 0) {
+                bestScoreEl.textContent = `Mejor marca: ${bestScore}`;
+            } else {
+                bestScoreEl.textContent = '';
+            }
+        }
+
+        function startGame() {
+            score = 0;
+            particles = [];
+            paddle.x = (LOGICAL_SIZE - paddle.width) / 2;
+            paddle.dx = 0;
+            resetBlock();
+            isPlaying = true;
+            overlay.classList.add('hidden');
+            if (animationId) cancelAnimationFrame(animationId);
+            gameLoop();
+        }
+
+        function triggerGameOver() {
+            isPlaying = false;
+            cancelAnimationFrame(animationId);
+
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('tl_block_highscore', bestScore.toString());
+            }
+
+            overlayTitle.textContent = '¡Juego terminado!';
+            finalScoreEl.textContent = `Puntuación: ${score}`;
+            updateBestScoreUI();
+            startBtn.textContent = 'Reintentar';
+            overlay.classList.remove('hidden');
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+
+            // Cuadrícula sutil de fondo
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+            ctx.lineWidth = 1;
+            const gridStep = 32;
+            for (let i = gridStep; i < LOGICAL_SIZE; i += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, LOGICAL_SIZE);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(LOGICAL_SIZE, i);
+                ctx.stroke();
+            }
+
+            // Contador de puntuación gigante en el fondo
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+            ctx.font = '800 84px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(score.toString(), LOGICAL_SIZE / 2, LOGICAL_SIZE / 2);
+
+            // Dibujar partículas
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.035;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+            ctx.globalAlpha = 1;
+
+            // Dibujar barra del jugador con brillo neón
+            ctx.save();
+            ctx.shadowColor = 'rgba(56, 189, 248, 0.5)';
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(paddle.x, paddle.y, paddle.width, paddle.height, 6);
+            } else {
+                ctx.rect(paddle.x, paddle.y, paddle.width, paddle.height);
+            }
+            ctx.fill();
+            ctx.restore();
+
+            // Dibujar bloque que cae con ligera rotación
+            if (isPlaying || block.y > 0) {
+                ctx.save();
+                ctx.translate(block.x + block.size / 2, block.y + block.size / 2);
+                ctx.rotate(block.rotation);
+                ctx.shadowColor = 'rgba(244, 63, 94, 0.55)';
+                ctx.shadowBlur = 12;
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(-block.size / 2, -block.size / 2, block.size, block.size, 4);
+                } else {
+                    ctx.rect(-block.size / 2, -block.size / 2, block.size, block.size);
+                }
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function gameLoop() {
+            if (!isPlaying) return;
+
+            // Movimiento por teclado
+            paddle.x += paddle.dx;
+            if (paddle.x < 4) paddle.x = 4;
+            if (paddle.x + paddle.width > LOGICAL_SIZE - 4) {
+                paddle.x = LOGICAL_SIZE - 4 - paddle.width;
+            }
+
+            // Actualizar caída del bloque
+            block.y += block.speed;
+            block.rotation += block.rotSpeed;
+
+            // Comprobar colisión con la barra
+            const hitVertical = block.y + block.size >= paddle.y && block.y <= paddle.y + paddle.height;
+            const hitHorizontal = block.x + block.size >= paddle.x && block.x <= paddle.x + paddle.width;
+
+            if (hitVertical && hitHorizontal) {
+                score++;
+                spawnParticles(block.x + block.size / 2, paddle.y, '#38bdf8');
+                resetBlock();
+            } else if (block.y > LOGICAL_SIZE) {
+                triggerGameOver();
+                return;
+            }
+
+            drawScene();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // Controles de teclado
+        const keysPressed = { ArrowLeft: false, ArrowRight: false };
+
+        function updateKeyboardVelocity() {
+            if (keysPressed.ArrowLeft && !keysPressed.ArrowRight) {
+                paddle.dx = -paddle.speed;
+            } else if (keysPressed.ArrowRight && !keysPressed.ArrowLeft) {
+                paddle.dx = paddle.speed;
+            } else {
+                paddle.dx = 0;
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                keysPressed[e.key] = true;
+                updateKeyboardVelocity();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                keysPressed[e.key] = false;
+                updateKeyboardVelocity();
+            }
+        });
+
+        // Controles por ratón y pantalla táctil
+        function movePaddleToPointer(clientX) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = LOGICAL_SIZE / rect.width;
+            const relativeX = (clientX - rect.left) * scaleX;
+            paddle.x = relativeX - paddle.width / 2;
+            if (paddle.x < 4) paddle.x = 4;
+            if (paddle.x + paddle.width > LOGICAL_SIZE - 4) {
+                paddle.x = LOGICAL_SIZE - 4 - paddle.width;
+            }
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isPlaying) movePaddleToPointer(e.clientX);
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (isPlaying && e.touches.length > 0) {
+                movePaddleToPointer(e.touches[0].clientX);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (isPlaying && e.touches.length > 0) {
+                e.preventDefault();
+                movePaddleToPointer(e.touches[0].clientX);
+            }
+        }, { passive: false });
+
+        startBtn.addEventListener('click', startGame);
+        window.addEventListener('resize', resizeCanvas);
+
+        // Inicialización al cargar
+        window.onload = function () {
+            updateBestScoreUI();
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
