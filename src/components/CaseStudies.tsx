@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SelectedWorkProject, SiteCopy } from '../data/i18n';
 import { MediaSlot } from './MediaSlot';
 import { StoryFocus } from './StoryFocus';
@@ -7,73 +7,18 @@ interface CaseStudiesProps {
   copy: SiteCopy['work'];
 }
 
-function clamp(val: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, val));
-}
-
-function easeInOutCubic(t: number) {
-  const x = clamp(t, 0, 1);
-  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-}
-
-interface ConveyorState {
-  visible: boolean;
-  translateYVh: number;
-}
-
-function computeConveyorState(
-  progress: number,
-  index: number,
-  total: number
-): ConveyorState {
-  // Strictly partition [0, 1] into `total` non-overlapping slots
-  const activeSlot = Math.min(total - 1, Math.floor(clamp(progress, 0, 0.999999) * total));
-  if (activeSlot !== index) {
-    return { visible: false, translateYVh: index < activeSlot ? -100 : 100 };
-  }
-
-  const localProgress = clamp(progress * total - index, 0, 1);
-
-  // First case is already centered at progress=0 (its entrance is the sticky block scrolling into view)
-  if (index === 0) {
-    if (localProgress <= 0.75) {
-      return { visible: true, translateYVh: 0 };
-    }
-    const exitT = easeInOutCubic((localProgress - 0.75) / 0.25);
-    return { visible: true, translateYVh: -100 * exitT };
-  }
-
-  // Last case enters from bottom (0.00 -> 0.25) and remains pinned in center until sticky unpins cleanly
-  if (index === total - 1) {
-    if (localProgress < 0.25) {
-      const enterT = easeInOutCubic(localProgress / 0.25);
-      return { visible: true, translateYVh: 100 * (1 - enterT) };
-    }
-    return { visible: true, translateYVh: 0 };
-  }
-
-  // Middle cases: strictly 0.00->0.25 enter (+100vh -> 0vh), 0.25->0.75 pinned (0vh), 0.75->1.00 exit (0vh -> -100vh)
-  if (localProgress < 0.25) {
-    const enterT = easeInOutCubic(localProgress / 0.25);
-    return { visible: true, translateYVh: 100 * (1 - enterT) };
-  }
-
-  if (localProgress <= 0.75) {
-    return { visible: true, translateYVh: 0 };
-  }
-
-  const exitT = easeInOutCubic((localProgress - 0.75) / 0.25);
-  return { visible: true, translateYVh: -100 * exitT };
+function easeOutQuart(t: number) {
+  return 1 - Math.pow(1 - t, 4);
 }
 
 function ProjectVisual({ project }: { project: SelectedWorkProject }) {
   if (project.visualType === 'vertical-videos' && project.mediaItems) {
-    const colClass =
-      project.mediaItems.length >= 3
-        ? 'grid-cols-3 gap-3 sm:gap-5'
-        : 'grid-cols-2 gap-4 sm:gap-5';
+    const isThree = project.mediaItems.length >= 3;
+    const colClass = isThree
+      ? 'grid-cols-3 gap-3 sm:gap-4 lg:gap-5 md:max-w-[calc(58vh*27/16+2.5rem)] md:mx-auto lg:ml-auto lg:mr-0'
+      : 'grid-cols-2 gap-4 sm:gap-5 md:max-w-[min(540px,calc(60vh*9/8+1.25rem))] md:mx-auto lg:ml-auto lg:mr-0';
     return (
-      <div className={`grid ${colClass}`}>
+      <div className={`grid ${colClass} w-full`}>
         {project.mediaItems.map((item) => (
           <MediaSlot
             key={item.src}
@@ -91,7 +36,7 @@ function ProjectVisual({ project }: { project: SelectedWorkProject }) {
 
   if (project.visualType === 'square-videos' && project.mediaItems) {
     return (
-      <div className="grid grid-cols-2 gap-4 sm:gap-5">
+      <div className="grid grid-cols-2 gap-4 sm:gap-5 w-full md:max-w-[min(640px,calc(58vh*2+1.25rem))] md:mx-auto lg:ml-auto lg:mr-0">
         {project.mediaItems.map((item) => (
           <MediaSlot
             key={item.src}
@@ -110,14 +55,16 @@ function ProjectVisual({ project }: { project: SelectedWorkProject }) {
   if (project.visualType === 'image' && project.mediaItems && project.mediaItems[0]) {
     const item = project.mediaItems[0];
     return (
-      <MediaSlot
-        src={item.src}
-        label={item.label}
-        alt={item.alt}
-        kind="image"
-        aspectClass="aspect-[4/3] sm:aspect-[16/10]"
-        roundedClass="rounded-2xl"
-      />
+      <div className="w-full md:max-w-[min(100%,calc(60vh*16/10))] md:mx-auto lg:ml-auto lg:mr-0">
+        <MediaSlot
+          src={item.src}
+          label={item.label}
+          alt={item.alt}
+          kind="image"
+          aspectClass="aspect-[4/3] sm:aspect-[16/10]"
+          roundedClass="rounded-2xl"
+        />
+      </div>
     );
   }
 
@@ -203,7 +150,7 @@ function ProjectVisual({ project }: { project: SelectedWorkProject }) {
 
 function ProjectBody({ project }: { project: SelectedWorkProject }) {
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-16">
+    <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-12 lg:items-center lg:gap-14 xl:gap-16">
       <div className="flex flex-col justify-center lg:col-span-5">
         <div className="font-mono text-xs sm:text-[13px] uppercase tracking-[0.1em]">
           <span className="text-[#FF6B3D] font-semibold">
@@ -211,15 +158,15 @@ function ProjectBody({ project }: { project: SelectedWorkProject }) {
           </span>
         </div>
 
-        <h2 className="mt-5 text-3xl sm:text-4xl lg:text-[2.65rem] xl:text-[3rem] font-bold tracking-[-0.032em] text-[#0B0B0A] dark:text-white leading-[1.05]">
+        <h2 className="mt-4 sm:mt-5 text-3xl sm:text-4xl lg:text-[2.5rem] xl:text-[2.9rem] font-bold tracking-[-0.032em] text-[#0B0B0A] dark:text-white leading-[1.06]">
           {project.title}
         </h2>
 
-        <p className="mt-5 text-base sm:text-lg text-[#0B0B0A]/75 dark:text-white/75 leading-relaxed">
+        <p className="mt-4 sm:mt-5 text-base sm:text-lg text-[#0B0B0A]/75 dark:text-white/75 leading-relaxed">
           {project.description}
         </p>
 
-        <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-[#0B0B0A]/60 dark:text-white/60">
+        <div className="mt-6 sm:mt-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-[#0B0B0A]/60 dark:text-white/60">
           {project.tags.map((tag, tagIdx) => (
             <span key={tag} className="inline-flex items-center gap-3">
               {tagIdx > 0 && (
@@ -252,10 +199,15 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
   });
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const trackRef = useRef<HTMLElement>(null);
-  const layerRefs = useRef<Array<HTMLElement | null>>([]);
-  const barRef = useRef<HTMLDivElement>(null);
-  const lastActiveRef = useRef(0);
+  const [enteredMap, setEnteredMap] = useState<Record<number, boolean>>({ 0: true });
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const slideRefs = useRef<Array<HTMLElement | null>>([]);
+  const activeIndexRef = useRef(0);
+  const isAnimatingRef = useRef(false);
+  const animRafRef = useRef(0);
+  const lastWheelRef = useRef(0);
+  const lockUntilRef = useRef(0);
 
   useEffect(() => {
     const mqWide = window.matchMedia('(min-width: 768px)');
@@ -274,74 +226,204 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
     };
   }, []);
 
+  const cancelAnimation = useCallback(() => {
+    if (animRafRef.current) {
+      window.cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = 0;
+    }
+    isAnimatingRef.current = false;
+  }, []);
+
+  const scrollToSlide = useCallback(
+    (index: number) => {
+      const clampedIdx = Math.max(0, Math.min(total - 1, index));
+      const targetEl = slideRefs.current[clampedIdx];
+      if (!targetEl) return;
+
+      cancelAnimation();
+
+      const startY = window.scrollY;
+      const targetY = Math.round(targetEl.getBoundingClientRect().top + startY);
+      const distance = targetY - startY;
+
+      activeIndexRef.current = clampedIdx;
+      setActiveIndex(clampedIdx);
+      setEnteredMap((prev) => (prev[clampedIdx] ? prev : { ...prev, [clampedIdx]: true }));
+
+      if (Math.abs(distance) < 2) {
+        return;
+      }
+
+      const duration = 500;
+      const startTime = performance.now();
+      isAnimatingRef.current = true;
+      lockUntilRef.current = startTime + duration + 160;
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const eased = easeOutQuart(t);
+        window.scrollTo({
+          top: Math.round(startY + distance * eased),
+          behavior: 'instant',
+        });
+
+        if (t < 1) {
+          animRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          animRafRef.current = 0;
+          isAnimatingRef.current = false;
+        }
+      };
+
+      animRafRef.current = window.requestAnimationFrame(step);
+    },
+    [cancelAnimation, total]
+  );
+
+  // Track which slide is currently active in the viewport & trigger crisp entry animation
   useEffect(() => {
     if (!isDesktop) return;
 
-    const track = trackRef.current;
-    if (!track) return;
+    const slides = slideRefs.current.filter((el): el is HTMLElement => el !== null);
+    if (slides.length === 0) return;
 
-    let rafId = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let bestIdx = -1;
+        let bestRatio = 0;
 
-    const update = () => {
-      rafId = 0;
-      const rect = track.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const scrollable = Math.max(1, rect.height - vh);
-      const progress = clamp(-rect.top / scrollable, 0, 1);
+        for (const entry of entries) {
+          const idx = Number((entry.target as HTMLElement).dataset.slideIndex);
+          if (!Number.isFinite(idx)) continue;
 
-      const nextIdx = Math.min(total - 1, Math.floor(clamp(progress, 0, 0.999999) * total));
-      if (nextIdx !== lastActiveRef.current) {
-        lastActiveRef.current = nextIdx;
-        setActiveIndex(nextIdx);
-      }
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.12) {
+            setEnteredMap((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+          }
 
-      if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${Math.max(1 / total, progress).toFixed(4)})`;
-      }
-
-      for (let i = 0; i < total; i++) {
-        const el = layerRefs.current[i];
-        if (!el) continue;
-
-        const state = computeConveyorState(progress, i, total);
-
-        if (!state.visible) {
-          el.style.opacity = '0';
-          el.style.pointerEvents = 'none';
-          el.style.visibility = 'hidden';
-          el.style.zIndex = '0';
-          el.style.transform = `translate3d(0, ${state.translateYVh}vh, 0) scale(1)`;
-        } else {
-          el.style.opacity = '1';
-          el.style.pointerEvents = 'auto';
-          el.style.visibility = 'visible';
-          el.style.zIndex = '10';
-          el.style.transform = `translate3d(0, ${state.translateYVh.toFixed(3)}vh, 0) scale(1)`;
+          if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
+            bestRatio = entry.intersectionRatio;
+            bestIdx = idx;
+          }
         }
-      }
-    };
 
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(update);
-      }
-    };
+        if (bestIdx !== -1 && bestRatio >= 0.35 && !isAnimatingRef.current) {
+          activeIndexRef.current = bestIdx;
+          setActiveIndex(bestIdx);
+        }
+      },
+      { threshold: [0.12, 0.35, 0.55, 0.75] }
+    );
 
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    for (const slide of slides) {
+      observer.observe(slide);
+    }
 
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
+    return () => observer.disconnect();
   }, [isDesktop, total]);
 
+  // Step-by-step wheel snap controller strictly while inside #work
+  useEffect(() => {
+    if (!isDesktop) return;
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      if (Math.abs(e.deltaY) < 4) return;
+
+      const section = sectionRef.current;
+      if (!section) return;
+
+      const now = performance.now();
+      const sRect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+
+      // Determine if #work is actively occupying the viewport
+      const insideWork = sRect.top <= vh * 0.15 && sRect.bottom >= vh * 0.85;
+      if (!insideWork) {
+        return;
+      }
+
+      // Compute closest slide index to viewport top right now
+      let closestIdx = 0;
+      let minDist = Infinity;
+      for (let i = 0; i < total; i++) {
+        const slide = slideRefs.current[i];
+        if (!slide) continue;
+        const dist = Math.abs(slide.getBoundingClientRect().top);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = i;
+        }
+      }
+
+      const direction = e.deltaY > 0 ? 1 : -1;
+
+      // If still animating or within momentum cooldown, swallow the wheel event inside #work
+      if (isAnimatingRef.current || now < lockUntilRef.current) {
+        const gap = now - lastWheelRef.current;
+        lastWheelRef.current = now;
+        if (gap < 200 || isAnimatingRef.current) {
+          e.preventDefault();
+          return;
+        }
+      }
+
+      lastWheelRef.current = now;
+
+      // Ensure entering slide 0 from above or slide 5 from below centers it before advancing
+      if (direction === 1 && sRect.top > 32) {
+        e.preventDefault();
+        scrollToSlide(0);
+        return;
+      }
+
+      if (direction === -1 && sRect.bottom < vh - 32) {
+        e.preventDefault();
+        scrollToSlide(total - 1);
+        return;
+      }
+
+      // Allow clean natural exit above slide 1 (back toward About / video showcase)
+      if (direction === -1 && closestIdx === 0 && sRect.top >= -36) {
+        return;
+      }
+
+      // Allow clean natural exit below slide 6 (forward into Experience)
+      if (
+        direction === 1 &&
+        closestIdx === total - 1 &&
+        sRect.bottom <= vh + 36
+      ) {
+        return;
+      }
+
+      const nextIdx = Math.max(0, Math.min(total - 1, closestIdx + direction));
+      if (nextIdx === closestIdx) {
+        // Re-align the boundary slide cleanly before exiting on the next scroll
+        if (minDist > 12) {
+          e.preventDefault();
+          scrollToSlide(closestIdx);
+        }
+        return;
+      }
+
+      e.preventDefault();
+      scrollToSlide(nextIdx);
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      cancelAnimation();
+    };
+  }, [cancelAnimation, isDesktop, scrollToSlide, total]);
+
+  // Mobile (< 768px) or prefers-reduced-motion: clean stacked vertical flow with no scroll-snap trapping
   if (!isDesktop) {
     return (
       <section id="work" className="relative scroll-mt-16 py-20">
-        <div className="mx-auto max-w-6xl px-4">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <StoryFocus>
             <div className="font-mono text-xs font-semibold uppercase tracking-[0.14em]">
               <span className="text-[#FF6B3D]">{copy.label}</span>
@@ -369,74 +451,115 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
   return (
     <section
       id="work"
-      ref={trackRef}
-      className="relative scroll-mt-0 h-[900vh]"
+      ref={sectionRef}
+      className="relative scroll-mt-0"
     >
-      {/* Scroll-stop anchors landing directly in the center lock phase of each case */}
-      {projects.map((project, idx) => {
-        const targetProgress = idx === 0 ? 0 : (idx + 0.5) / total;
-        const topPercent = (targetProgress * ((total * 1.5 - 1) / (total * 1.5))) * 100;
-        return (
-          <div
-            key={`anchor-${project.id}`}
-            id={project.anchorId ?? project.id}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 h-px w-px"
-            style={{ top: `${topPercent.toFixed(2)}%` }}
-          />
-        );
-      })}
-
-      {/* Pinned fullscreen stage */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
-        {/* Top subtle section eyebrow */}
-        <div className="pointer-events-none absolute inset-x-0 top-20 z-20 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="font-mono text-xs font-semibold uppercase tracking-[0.14em]">
-            <span className="text-[#FF6B3D]">{copy.label}</span>
+      {/* Sticky HUD overlay pinned strictly across the 6 full-viewport slides */}
+      <div className="pointer-events-none absolute inset-0 z-20">
+        <div className="sticky top-0 h-screen w-full">
+          {/* Top section label */}
+          <div className="absolute inset-x-0 top-20 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="font-mono text-xs font-semibold uppercase tracking-[0.14em]">
+              <span className="text-[#FF6B3D]">{copy.label}</span>
+            </div>
           </div>
-        </div>
 
-        {/* Strict non-overlapping vertical conveyor */}
-        {projects.map((project, idx) => (
-          <article
-            key={project.id}
-            ref={(el) => {
-              layerRefs.current[idx] = el;
-            }}
-            aria-hidden={activeIndex !== idx}
-            className="absolute inset-0 flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-16 pb-14 will-change-transform"
+          {/* Right-edge clickable vertical dots */}
+          <nav
+            aria-label="Case study slides"
+            className="pointer-events-auto absolute right-4 lg:right-7 top-1/2 -translate-y-1/2 hidden md:flex flex-col items-center gap-3"
           >
-            <div className="w-full max-w-6xl">
-              <ProjectBody project={project} />
-            </div>
-          </article>
-        ))}
+            {projects.map((project, idx) => {
+              const isCurrent = activeIndex === idx;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => scrollToSlide(idx)}
+                  aria-label={`${String(idx + 1).padStart(2, '0')} — ${project.companyRole}`}
+                  aria-current={isCurrent ? 'true' : undefined}
+                  className="group/dot relative flex h-5 w-5 items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D] rounded-full"
+                >
+                  <span
+                    className={`block w-[3px] rounded-full transition-all duration-300 ${
+                      isCurrent
+                        ? 'h-5 bg-[#FF6B3D]'
+                        : 'h-2 bg-[#0B0B0A]/25 dark:bg-white/25 group-hover/dot:h-3 group-hover/dot:bg-[#FF6B3D]/70'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </nav>
 
-        {/* Minimal bottom progress indicator (01 / 06 + hairline progress bar) */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-xs font-semibold tabular-nums text-[#0B0B0A] dark:text-white">
-              {String(activeIndex + 1).padStart(2, '0')}
-              <span className="text-[#0B0B0A]/40 dark:text-white/40">
-                {' '}
-                / {String(total).padStart(2, '0')}
+          {/* Bottom minimal clickable index & hairline progress */}
+          <div className="absolute inset-x-0 bottom-6 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-4">
+              <div className="pointer-events-auto flex items-center gap-1.5 font-mono text-xs tabular-nums">
+                <span className="font-semibold text-[#0B0B0A] dark:text-white">
+                  {String(activeIndex + 1).padStart(2, '0')}
+                </span>
+                <span className="text-[#0B0B0A]/35 dark:text-white/35">
+                  / {String(total).padStart(2, '0')}
+                </span>
+              </div>
+
+              <div className="pointer-events-auto flex flex-1 items-center gap-1.5">
+                {projects.map((project, idx) => {
+                  const isFilled = idx <= activeIndex;
+                  return (
+                    <button
+                      key={`bar-${project.id}`}
+                      type="button"
+                      onClick={() => scrollToSlide(idx)}
+                      aria-label={`Jump to ${project.companyRole}`}
+                      className="group/seg flex-1 py-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D] rounded-sm"
+                    >
+                      <span
+                        className={`block h-[2px] w-full transition-colors duration-300 ${
+                          isFilled
+                            ? 'bg-[#FF6B3D]'
+                            : 'bg-[#0B0B0A]/15 dark:bg-white/15 group-hover/seg:bg-[#FF6B3D]/50'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.1em] text-[#0B0B0A]/50 dark:text-white/50">
+                {projects[activeIndex]?.id}
               </span>
-            </span>
-
-            <div className="relative h-px flex-1 overflow-hidden bg-[#0B0B0A]/15 dark:bg-white/15">
-              <div
-                ref={barRef}
-                className="h-full w-full origin-left bg-[#FF6B3D] will-change-transform"
-                style={{ transform: `scaleX(${1 / total})` }}
-              />
             </div>
-
-            <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.1em] text-[#0B0B0A]/50 dark:text-white/50">
-              {projects[activeIndex]?.id}
-            </span>
           </div>
         </div>
       </div>
+
+      {/* Back-to-back full-viewport slides (zero gaps, zero overlaps, zero blank spaces) */}
+      {projects.map((project, idx) => {
+        const isVisible = activeIndex === idx || Boolean(enteredMap[idx]);
+        return (
+          <article
+            key={project.id}
+            id={project.anchorId ?? project.id}
+            data-slide-index={idx}
+            ref={(el) => {
+              slideRefs.current[idx] = el;
+            }}
+            className="relative z-10 h-screen w-full md:snap-start md:snap-always overflow-hidden flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-16"
+          >
+            <div
+              className={`w-full max-w-6xl md:pr-8 lg:pr-10 transition-all duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                isVisible
+                  ? 'opacity-100 translate-y-0'
+                  : 'opacity-0 translate-y-6'
+              }`}
+            >
+              <ProjectBody project={project} />
+            </div>
+          </article>
+        );
+      })}
     </section>
   );
 }
