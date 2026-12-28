@@ -228,6 +228,56 @@
 .animate-chart-draw {
   stroke-dasharray: 480;
   stroke-dashoffset: 0;
-  animation: chart-draw 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: chart-draw 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes telemetry-signal-flow {
+  0% {
+    stroke-dashoffset: 480;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -40;
+    opacity: 0;
+  }
+}
+
+@keyframes telemetry-area-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes telemetry-kpi-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-telemetry-signal {
+  stroke-dasharray: 38 520;
+  animation: telemetry-signal-flow 2.8s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+
+.animate-telemetry-area {
+  animation: telemetry-area-breathe 4s ease-in-out infinite;
+}
+
+.animate-telemetry-kpi {
+  animation: telemetry-kpi-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}

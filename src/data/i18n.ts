@@ -171,7 +171,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       stats: [
         { value: '6,000%', label: 'user growth on Alegra POS' },
         { value: '$20M', label: 'pipeline generated at Pensero AI' },
-        { value: '5×', label: 'e-commerce transactions at NotCo, H2 2018' },
+        { value: '5×', label: 'e-commerce transactions at NotCo' },
         { value: '4:1', label: "ROAS on NUK's product launch" },
       ],
     },
@@ -263,8 +263,8 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
           companyRole: 'NotCo · Brand launch',
           title: 'Launching a food-tech brand in the US, Argentina and Brazil',
           description:
-            'Website, social, paid media, influencers, PR and brand design, managing USD 300k a month in paid media. In H2 2018 e-commerce transactions grew 5× and social 3×.',
-          tags: ['Food-tech', '5× e-commerce', '2018–2019'],
+            'Website, social, paid media, influencers, PR and brand design, managing USD 300k a month in paid media. E-commerce transactions grew 5× and social 3×.',
+          tags: ['Food-tech', '5× e-commerce'],
           visualType: 'vertical-videos',
           mediaItems: [
             {
@@ -359,7 +359,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
           note: 'Mexico',
         },
         { company: 'Coderhouse', role: 'Growth Marketing Strategist', note: 'LATAM' },
-        { company: 'NotCo', role: 'Brand launch', note: '2018–2019' },
+        { company: 'NotCo', role: 'Brand launch', note: '' },
         { company: 'NUK', role: 'Product launch', note: 'Argentina' },
         {
           company: 'PedidosYa',
@@ -446,7 +446,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       stats: [
         { value: '6,000%', label: 'crecimiento de usuarios en Alegra POS' },
         { value: '$20M', label: 'en pipeline generado en Pensero AI' },
-        { value: '5×', label: 'transacciones e-commerce en NotCo, H2 2018' },
+        { value: '5×', label: 'transacciones e-commerce en NotCo' },
         { value: '4:1', label: 'ROAS en el lanzamiento de NUK' },
       ],
     },
@@ -538,8 +538,8 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
           companyRole: 'NotCo · Lanzamiento de marca',
           title: 'Lanzamiento de una marca food-tech en EE. UU., Argentina y Brasil',
           description:
-            'Sitio web, redes sociales, paid media, influencers, PR y diseño de marca, gestionando USD 300k mensuales en pauta. En el segundo semestre de 2018 las transacciones e-commerce crecieron 5× y las redes sociales 3×.',
-          tags: ['Food-tech', '5× e-commerce', '2018–2019'],
+            'Sitio web, redes sociales, paid media, influencers, PR y diseño de marca, gestionando USD 300k mensuales en pauta. Las transacciones e-commerce crecieron 5× y las redes sociales 3×.',
+          tags: ['Food-tech', '5× e-commerce'],
           visualType: 'vertical-videos',
           mediaItems: [
             {
@@ -634,7 +634,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
           note: 'México',
         },
         { company: 'Coderhouse', role: 'Growth Marketing Strategist', note: 'LATAM' },
-        { company: 'NotCo', role: 'Lanzamiento de marca', note: '2018–2019' },
+        { company: 'NotCo', role: 'Lanzamiento de marca', note: '' },
         { company: 'NUK', role: 'Lanzamiento de producto', note: 'Argentina' },
         {
           company: 'PedidosYa',

@@ -20,17 +20,19 @@ export function VideoShowcase({ playAriaLabel }: VideoShowcaseProps) {
     const frame = frameRef.current;
     if (!section || !frame) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      frame.style.transform = 'scale(1)';
-      frame.style.borderRadius = '0px';
-      return;
-    }
-
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mqDesktop = window.matchMedia('(min-width: 1024px)');
     let rafId = 0;
 
     const updateScale = () => {
       rafId = 0;
+
+      if (mqReduced.matches || !mqDesktop.matches) {
+        frame.style.transform = 'scale(1)';
+        frame.style.borderRadius = mqDesktop.matches ? '0px' : '16px';
+        return;
+      }
+
       const rect = section.getBoundingClientRect();
       const viewportH = window.innerHeight || 1;
 
@@ -56,6 +58,8 @@ export function VideoShowcase({ playAriaLabel }: VideoShowcaseProps) {
     updateScale();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    mqDesktop.addEventListener('change', updateScale);
+    mqReduced.addEventListener('change', updateScale);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -75,6 +79,8 @@ export function VideoShowcase({ playAriaLabel }: VideoShowcaseProps) {
       observer.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      mqDesktop.removeEventListener('change', updateScale);
+      mqReduced.removeEventListener('change', updateScale);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
@@ -92,12 +98,12 @@ export function VideoShowcase({ playAriaLabel }: VideoShowcaseProps) {
       aria-label="Video showcase"
       className="relative bg-white dark:bg-[#0B0B0A] transition-colors duration-300"
     >
-      <div className="min-h-[135vh] flex flex-col">
-        <div className="sticky top-0 flex h-[70vh] sm:h-[85vh] lg:h-screen w-full items-center justify-center overflow-hidden">
+      {/* Mobile & tablet: clean full-frame 16:9 presentation with zero side cropping or dead scroll gap */}
+      <div className="px-4 py-12 sm:px-6 sm:py-16 md:px-10 md:py-20 lg:p-0 lg:min-h-[135vh] flex flex-col">
+        <div className="w-full lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-full items-center justify-center lg:overflow-hidden">
           <div
             ref={frameRef}
-            style={{ transform: 'scale(0.85)', borderRadius: '20px' }}
-            className="relative h-full w-full overflow-hidden bg-[#0B0B0A] shadow-2xl ring-1 ring-[#0B0B0A]/15 dark:ring-white/10 will-change-transform"
+            className="relative mx-auto w-full max-w-5xl lg:max-w-none aspect-video lg:aspect-auto lg:h-full lg:w-full overflow-hidden rounded-2xl bg-[#0B0B0A] shadow-2xl ring-1 ring-[#0B0B0A]/15 dark:ring-white/10 will-change-transform"
           >
             <video
               ref={videoRef}
@@ -111,7 +117,7 @@ export function VideoShowcase({ playAriaLabel }: VideoShowcaseProps) {
               }}
               onPause={() => setIsPlaying(false)}
               onEnded={() => setIsPlaying(false)}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain lg:object-cover"
             />
 
             {!isPlaying && !hasStarted && (
@@ -120,10 +126,10 @@ export function VideoShowcase({ playAriaLabel }: VideoShowcaseProps) {
                   type="button"
                   onClick={handlePlayClick}
                   aria-label={playAriaLabel}
-                  className="pointer-events-auto group inline-flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-[#FF6B3D] text-[#0B0B0A] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF6B3D]"
+                  className="pointer-events-auto group inline-flex h-14 w-14 sm:h-16 sm:w-16 lg:h-20 lg:w-20 items-center justify-center rounded-full bg-[#FF6B3D] text-[#0B0B0A] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF6B3D]"
                 >
                   <Play
-                    className="h-6 w-6 sm:h-7 sm:w-7 translate-x-0.5 fill-current transition-transform duration-300 group-hover:scale-105"
+                    className="h-5 w-5 sm:h-6 sm:w-6 lg:h-7 lg:w-7 translate-x-0.5 fill-current transition-transform duration-300 group-hover:scale-105"
                     aria-hidden="true"
                   />
                 </button>

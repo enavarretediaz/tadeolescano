@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type TelemetryTab = 'pipeline' | 'paid' | 'retention';
 
@@ -23,6 +23,8 @@ interface TelemetryView {
   points: ChartPoint[];
   kpis: [KpiItem, KpiItem, KpiItem];
 }
+
+const CYCLE_DURATION_MS = 5200;
 
 const TELEMETRY_VIEWS: Record<TelemetryTab, TelemetryView> = {
   pipeline: {
@@ -86,24 +88,117 @@ const TELEMETRY_VIEWS: Record<TelemetryTab, TelemetryView> = {
 
 const TAB_ORDER: TelemetryTab[] = ['pipeline', 'paid', 'retention'];
 
+function AnimatedKpiValue({ value, animKey }: { value: string; animKey: string }) {
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(value);
+      return;
+    }
+
+    const match = value.match(/^([^0-9]*)([0-9][0-9,]*)([^0-9]*)$/);
+    if (!match) {
+      setDisplay(value);
+      return;
+    }
+
+    const prefix = match[1];
+    const numericStr = match[2];
+    const suffix = match[3];
+    const target = Number(numericStr.replace(/,/g, ''));
+    const hasComma = numericStr.includes(',');
+
+    if (!Number.isFinite(target) || target <= 0) {
+      setDisplay(value);
+      return;
+    }
+
+    const duration = 680;
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(target * eased);
+      const formatted = hasComma ? current.toLocaleString('en-US') : String(current);
+      setDisplay(`${prefix}${formatted}${suffix}`);
+
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setDisplay(value);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [value, animKey]);
+
+  return <>{display}</>;
+}
+
 export function GrowthTelemetryCard() {
   const [activeTab, setActiveTab] = useState<TelemetryTab>('pipeline');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const [cycleTick, setCycleTick] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // Auto-cycle smoothly across telemetry views unless hovered or reduced-motion is enabled
+  useEffect(() => {
+    if (isPaused || reducedMotion) return;
+
+    const timer = window.setTimeout(() => {
+      setActiveTab((prev) => {
+        const idx = TAB_ORDER.indexOf(prev);
+        return TAB_ORDER[(idx + 1) % TAB_ORDER.length];
+      });
+      setHoveredIdx(null);
+      setCycleTick((t) => t + 1);
+    }, CYCLE_DURATION_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [activeTab, isPaused, reducedMotion, cycleTick]);
 
   const view = TELEMETRY_VIEWS[activeTab];
   const focusIdx = hoveredIdx !== null ? hoveredIdx : view.points.length - 1;
   const focusPoint = view.points[focusIdx] ?? view.points[view.points.length - 1];
   const isEndPoint = focusIdx === view.points.length - 1;
+  const animKey = `${activeTab}-${cycleTick}`;
+
+  const handleSelectTab = (tabKey: TelemetryTab) => {
+    setActiveTab(tabKey);
+    setHoveredIdx(null);
+    setCycleTick((t) => t + 1);
+  };
 
   return (
-    <div className="w-full">
-      {/* 1 & 2. Open header row with status + minimal underline tabs */}
+    <div
+      className="w-full"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => {
+        setIsPaused(false);
+        setHoveredIdx(null);
+      }}
+    >
+      {/* 1 & 2. Open header row with live radar status + minimal underline tabs */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#0B0B0A]/12 dark:border-white/12">
-        <div className="inline-flex items-center gap-2 pb-3">
-          <span
-            aria-hidden="true"
-            className="inline-block h-1.5 w-1.5 rounded-full bg-[#FF6B3D] animate-pulse"
-          />
+        <div className="inline-flex items-center gap-2.5 pb-3">
+          <span aria-hidden="true" className="relative flex h-2 w-2 items-center justify-center">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[#FF6B3D] opacity-65 animate-ping" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#FF6B3D]" />
+          </span>
           <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#0B0B0A]/60 dark:text-white/60">
             Live telemetry
           </span>
@@ -123,27 +218,42 @@ export function GrowthTelemetryCard() {
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                onClick={() => {
-                  setActiveTab(tabKey);
-                  setHoveredIdx(null);
-                }}
-                className={`-mb-[1px] border-b-2 pb-3 text-xs sm:text-[13px] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D] ${
+                onClick={() => handleSelectTab(tabKey)}
+                className={`relative -mb-[1px] pb-3 text-xs sm:text-[13px] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D] ${
                   isSelected
-                    ? 'border-[#FF6B3D] font-semibold text-[#0B0B0A] dark:text-white'
-                    : 'border-transparent font-medium text-[#0B0B0A]/45 dark:text-white/45 hover:text-[#0B0B0A] dark:hover:text-white'
+                    ? 'font-semibold text-[#0B0B0A] dark:text-white'
+                    : 'font-medium text-[#0B0B0A]/45 dark:text-white/45 hover:text-[#0B0B0A] dark:hover:text-white'
                 }`}
               >
                 {tab.tabLabel}
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#FF6B3D]/25"
+                  >
+                    {!reducedMotion && (
+                      <span
+                        key={animKey}
+                        className="block h-full w-full origin-left bg-[#FF6B3D] animate-timer-fill"
+                        style={{
+                          animationDuration: `${CYCLE_DURATION_MS}ms`,
+                          animationPlayState: isPaused ? 'paused' : 'running',
+                        }}
+                      />
+                    )}
+                    {reducedMotion && <span className="block h-full w-full bg-[#FF6B3D]" />}
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* 3. Open Full-Bleed SVG Chart directly on canvas */}
+      {/* 3. Open Full-Bleed Animated SVG Chart directly on canvas */}
       <div className="pt-6 pb-4">
         <svg
-          key={activeTab}
+          key={animKey}
           viewBox="0 0 364 140"
           className="h-36 sm:h-40 w-full overflow-visible"
           role="img"
@@ -151,9 +261,16 @@ export function GrowthTelemetryCard() {
         >
           <defs>
             <linearGradient id={`telemetry-open-fill-${activeTab}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FF6B3D" stopOpacity="0.16" />
+              <stop offset="0%" stopColor="#FF6B3D" stopOpacity="0.2" />
               <stop offset="100%" stopColor="#FF6B3D" stopOpacity="0" />
             </linearGradient>
+            <filter id={`telemetry-glow-${activeTab}`} x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
           </defs>
 
           {/* Subtle horizontal reference hairlines */}
@@ -177,25 +294,65 @@ export function GrowthTelemetryCard() {
             x2={focusPoint.x}
             y2="132"
             stroke="#FF6B3D"
-            strokeOpacity="0.3"
+            strokeOpacity="0.35"
             strokeWidth="1"
             strokeDasharray="2 3"
+            className="transition-all duration-300"
           />
 
-          {/* Subtle fading area gradient */}
-          <path d={view.areaPath} fill={`url(#telemetry-open-fill-${activeTab})`} />
+          {/* Subtle breathing fading area gradient */}
+          <path
+            d={view.areaPath}
+            fill={`url(#telemetry-open-fill-${activeTab})`}
+            className="animate-telemetry-area"
+          />
 
-          {/* Smooth animated trajectory line */}
+          {/* Smooth animated trajectory base line */}
           <path
             d={view.linePath}
             fill="none"
             stroke="#FF6B3D"
-            strokeWidth="2.2"
+            strokeWidth="2.1"
             strokeLinecap="round"
             className="animate-chart-draw"
           />
 
-          {/* Interactive nodes + minimal inline peak callout */}
+          {/* Continuous traveling energy pulse sweeping along the live curve */}
+          {!reducedMotion && (
+            <path
+              d={view.linePath}
+              fill="none"
+              stroke="#FF9B75"
+              strokeWidth="3"
+              strokeLinecap="round"
+              filter={`url(#telemetry-glow-${activeTab})`}
+              className="animate-telemetry-signal"
+            />
+          )}
+
+          {/* Moving live beacon dot gliding smoothly from start to peak */}
+          {!reducedMotion && (
+            <circle r="3" fill="#FF6B3D" filter={`url(#telemetry-glow-${activeTab})`}>
+              <animateMotion
+                dur="2.8s"
+                repeatCount="indefinite"
+                path={view.linePath}
+                keyPoints="0;1"
+                keyTimes="0;1"
+                calcMode="spline"
+                keySplines="0.35 0 0.25 1"
+              />
+              <animate
+                attributeName="opacity"
+                values="0;1;1;0"
+                keyTimes="0;0.1;0.85;1"
+                dur="2.8s"
+                repeatCount="indefinite"
+              />
+            </circle>
+          )}
+
+          {/* Interactive nodes + live expanding radar ripple at focused endpoint */}
           {view.points.map((pt, idx) => {
             const isFocus = idx === focusIdx;
             return (
@@ -207,19 +364,32 @@ export function GrowthTelemetryCard() {
               >
                 <circle cx={pt.x} cy={pt.y} r="14" fill="transparent" />
                 {isFocus && (
-                  <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r="9"
-                    fill="#FF6B3D"
-                    fillOpacity="0.2"
-                    className="animate-pulse"
-                  />
+                  <>
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r="7"
+                      stroke="#FF6B3D"
+                      strokeOpacity="0.6"
+                      strokeWidth="1.2"
+                      fill="none"
+                      style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                      className="animate-node-ripple"
+                    />
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r="9"
+                      fill="#FF6B3D"
+                      fillOpacity="0.18"
+                      className="animate-pulse"
+                    />
+                  </>
                 )}
                 <circle
                   cx={pt.x}
                   cy={pt.y}
-                  r={isFocus ? 4 : 2.5}
+                  r={isFocus ? 4 : 2.6}
                   className={
                     isFocus
                       ? 'fill-[#FF6B3D] stroke-white dark:stroke-[#0B0B0A]'
@@ -233,31 +403,32 @@ export function GrowthTelemetryCard() {
 
           {/* Minimal sharp inline readout next to the focused dot */}
           <text
-            x={isEndPoint ? focusPoint.x - 8 : focusPoint.x + 8}
+            x={isEndPoint ? focusPoint.x - 10 : focusPoint.x + 10}
             y={Math.max(12, focusPoint.y - 10)}
             textAnchor={isEndPoint ? 'end' : 'start'}
-            className="font-mono text-[11px] font-semibold fill-[#0B0B0A] dark:fill-white"
+            className="font-mono text-[11px] font-semibold fill-[#0B0B0A] dark:fill-white transition-all duration-200"
           >
             {focusPoint.label} · {focusPoint.value}
           </text>
         </svg>
       </div>
 
-      {/* 4. Hairline-divided KPI row (open columns, no boxes) */}
+      {/* 4. Hairline-divided KPI row with animated count-up on tab switch */}
       <dl className="grid grid-cols-3 divide-x divide-[#0B0B0A]/12 dark:divide-white/12 border-t border-[#0B0B0A]/12 dark:border-white/12 pt-5">
         {view.kpis.map((kpi, idx) => (
           <div
-            key={kpi.label}
-            className={
+            key={`${animKey}-${kpi.label}`}
+            style={{ animationDelay: `${idx * 65}ms` }}
+            className={`animate-telemetry-kpi ${
               idx === 0
                 ? 'pr-3 sm:pr-4'
                 : idx === 1
                   ? 'px-3 sm:px-4'
                   : 'pl-3 sm:pl-4'
-            }
+            }`}
           >
             <dt className="text-2xl sm:text-3xl lg:text-[2rem] font-medium tracking-[-0.03em] text-[#0B0B0A] dark:text-white tabular-nums leading-none">
-              {kpi.value}
+              <AnimatedKpiValue value={kpi.value} animKey={animKey} />
             </dt>
             <dd className="mt-2 text-xs text-[#0B0B0A]/65 dark:text-white/65 leading-snug">
               <span className="block">{kpi.label}</span>
