@@ -5,7 +5,6 @@ import { GrowthTelemetryCard } from './GrowthTelemetryCard';
 import { Magnetic } from './Magnetic';
 import { Parallax } from './Parallax';
 import { ParallaxBackdrop } from './ParallaxBackdrop';
-import { SignalCircuit } from './SignalCircuit';
 
 const ROTATING_WORDS = ['pays back', 'compounds', 'converts', 'scales'];
 
@@ -15,7 +14,6 @@ interface HeroProps {
 }
 
 export function Hero({ copy, onSelectStudy }: HeroProps) {
-  const [hoveredRoute, setHoveredRoute] = useState<number | null>(null);
   const [wordIndex, setWordIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState(ROTATING_WORDS[0]);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -69,28 +67,12 @@ export function Hero({ copy, onSelectStudy }: HeroProps) {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden bg-white dark:bg-[#0B0B0A] text-[#0B0B0A] dark:text-white pt-0 pb-12 sm:pb-16 lg:pt-20 lg:pb-20 transition-colors duration-300"
+      className="relative min-h-[calc(100svh-4.125rem)] flex flex-col justify-between overflow-hidden bg-white dark:bg-[#0B0B0A] text-[#0B0B0A] dark:text-white transition-colors duration-300"
     >
       <ParallaxBackdrop speedY={0.13} speedX={-0.025} glowPosition="left" />
 
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center">
-        {/* Left full-bleed converging signal circuit on desktop */}
-        <div className="hidden lg:block lg:w-[24%] xl:w-[27%] shrink-0">
-          <Parallax speed={-0.055} speedX={0.015} clamp={24}>
-            <SignalCircuit activePath={hoveredRoute} className="w-full h-auto" />
-          </Parallax>
-        </div>
-
-        {/* Main hero content + telemetry */}
-        <div className="w-full max-w-6xl mx-auto lg:mx-0 lg:flex-1 px-4 sm:px-6 lg:pl-4 lg:pr-10 xl:pr-16">
-          {/* Vertical top-down circuit banner on mobile/tablet */}
-          <div className="mb-5 mx-auto w-60 sm:w-72 lg:hidden">
-            <SignalCircuit
-              orientation="vertical"
-              activePath={hoveredRoute}
-              className="w-full h-auto"
-            />
-          </div>
+      <div className="relative z-10 flex-1 flex items-center py-10 sm:py-14 lg:py-16">
+        <div className="w-full mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-8 xl:gap-10">
             <div className="flex flex-col justify-center lg:col-span-6 xl:col-span-7">
@@ -132,14 +114,10 @@ export function Hero({ copy, onSelectStudy }: HeroProps) {
                 className="animate-fade-up mt-7 flex flex-wrap items-center gap-2.5"
                 style={{ animationDelay: '440ms' }}
               >
-                {copy.quickRoutes.map((route, idx) => (
+                {copy.quickRoutes.map((route) => (
                   <button
                     key={route.targetId}
                     type="button"
-                    onMouseEnter={() => setHoveredRoute(idx)}
-                    onMouseLeave={() => setHoveredRoute(null)}
-                    onFocus={() => setHoveredRoute(idx)}
-                    onBlur={() => setHoveredRoute(null)}
                     onClick={() => onSelectStudy(route.targetId)}
                     className="rounded-full border border-[#0B0B0A]/15 dark:border-white/15 bg-white/60 dark:bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-[#0B0B0A]/80 dark:text-white/80 hover:border-[#FF6B3D] dark:hover:border-[#FF6B3D] hover:text-[#FF6B3D] dark:hover:text-[#FF6B3D] hover:-translate-y-0.5 transition-all active:scale-95 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D]"
                   >
@@ -190,8 +168,8 @@ export function Hero({ copy, onSelectStudy }: HeroProps) {
         </div>
       </div>
 
-      {/* Seamless infinite worked-with marquee strip */}
-      <div className="relative z-10 mt-14 flex items-center overflow-hidden border-y border-[#0B0B0A]/10 dark:border-white/10 bg-[#F5F5F4]/90 dark:bg-[#111110]/85 py-3.5">
+      {/* Seamless infinite worked-with marquee strip anchored at bottom of Hero */}
+      <div className="relative z-10 flex items-center overflow-hidden border-y border-[#0B0B0A]/10 dark:border-white/10 bg-[#F5F5F4]/90 dark:bg-[#111110]/85 py-3.5">
         <div className="relative z-20 shrink-0 border-r border-[#0B0B0A]/12 dark:border-white/12 bg-[#F5F5F4] dark:bg-[#111110] px-4 sm:px-6 py-0.5 font-mono text-xs font-semibold text-[#FF6B3D] whitespace-nowrap">
           {copy.workedWithLabel}
         </div>

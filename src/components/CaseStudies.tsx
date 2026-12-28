@@ -11,58 +11,59 @@ function clamp(val: number, min: number, max: number) {
   return Math.max(min, Math.min(max, val));
 }
 
-function smoothstep(t: number) {
+function easeInOutCubic(t: number) {
   const x = clamp(t, 0, 1);
-  return x * x * (3 - 2 * x);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
 
-interface LayerTransform {
-  opacity: number;
-  y: number;
-  scale: number;
-  blur: number;
+interface ConveyorState {
+  visible: boolean;
+  translateYVh: number;
 }
 
-function computeLayerState(
+function computeConveyorState(
   progress: number,
   index: number,
   total: number
-): LayerTransform {
-  const seg = 1 / total;
-  const fadeHalf = 0.042;
-  const bStart = index * seg;
-  const bEnd = (index + 1) * seg;
-
-  // Incoming phase (for items after the first)
-  if (index > 0 && progress < bStart + fadeHalf) {
-    if (progress <= bStart - fadeHalf) {
-      return { opacity: 0, y: 60, scale: 0.95, blur: 3 };
-    }
-    const e = smoothstep((progress - (bStart - fadeHalf)) / (2 * fadeHalf));
-    return {
-      opacity: e,
-      y: 60 * (1 - e),
-      scale: 0.95 + 0.05 * e,
-      blur: 3 * (1 - e),
-    };
+): ConveyorState {
+  // Strictly partition [0, 1] into `total` non-overlapping slots
+  const activeSlot = Math.min(total - 1, Math.floor(clamp(progress, 0, 0.999999) * total));
+  if (activeSlot !== index) {
+    return { visible: false, translateYVh: index < activeSlot ? -100 : 100 };
   }
 
-  // Outgoing phase (for items before the last)
-  if (index < total - 1 && progress > bEnd - fadeHalf) {
-    if (progress >= bEnd + fadeHalf) {
-      return { opacity: 0, y: -40, scale: 0.92, blur: 4 };
+  const localProgress = clamp(progress * total - index, 0, 1);
+
+  // First case is already centered at progress=0 (its entrance is the sticky block scrolling into view)
+  if (index === 0) {
+    if (localProgress <= 0.75) {
+      return { visible: true, translateYVh: 0 };
     }
-    const e = smoothstep((progress - (bEnd - fadeHalf)) / (2 * fadeHalf));
-    return {
-      opacity: 1 - e,
-      y: -40 * e,
-      scale: 1 - 0.08 * e,
-      blur: 4 * e,
-    };
+    const exitT = easeInOutCubic((localProgress - 0.75) / 0.25);
+    return { visible: true, translateYVh: -100 * exitT };
   }
 
-  // Centered sharp focus plateau
-  return { opacity: 1, y: 0, scale: 1, blur: 0 };
+  // Last case enters from bottom (0.00 -> 0.25) and remains pinned in center until sticky unpins cleanly
+  if (index === total - 1) {
+    if (localProgress < 0.25) {
+      const enterT = easeInOutCubic(localProgress / 0.25);
+      return { visible: true, translateYVh: 100 * (1 - enterT) };
+    }
+    return { visible: true, translateYVh: 0 };
+  }
+
+  // Middle cases: strictly 0.00->0.25 enter (+100vh -> 0vh), 0.25->0.75 pinned (0vh), 0.75->1.00 exit (0vh -> -100vh)
+  if (localProgress < 0.25) {
+    const enterT = easeInOutCubic(localProgress / 0.25);
+    return { visible: true, translateYVh: 100 * (1 - enterT) };
+  }
+
+  if (localProgress <= 0.75) {
+    return { visible: true, translateYVh: 0 };
+  }
+
+  const exitT = easeInOutCubic((localProgress - 0.75) / 0.25);
+  return { visible: true, translateYVh: -100 * exitT };
 }
 
 function ProjectVisual({ project }: { project: SelectedWorkProject }) {
@@ -288,7 +289,7 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
       const scrollable = Math.max(1, rect.height - vh);
       const progress = clamp(-rect.top / scrollable, 0, 1);
 
-      const nextIdx = Math.min(total - 1, Math.floor(progress * total));
+      const nextIdx = Math.min(total - 1, Math.floor(clamp(progress, 0, 0.999999) * total));
       if (nextIdx !== lastActiveRef.current) {
         lastActiveRef.current = nextIdx;
         setActiveIndex(nextIdx);
@@ -302,15 +303,21 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
         const el = layerRefs.current[i];
         if (!el) continue;
 
-        const state = computeLayerState(progress, i, total);
-        const isCurrent = i === nextIdx;
+        const state = computeConveyorState(progress, i, total);
 
-        el.style.opacity = state.opacity.toFixed(3);
-        el.style.transform = `translate3d(0, ${state.y.toFixed(1)}px, 0) scale(${state.scale.toFixed(4)})`;
-        el.style.filter = state.blur > 0.08 ? `blur(${state.blur.toFixed(2)}px)` : 'none';
-        el.style.zIndex = isCurrent ? '10' : state.opacity > 0.01 ? '5' : '0';
-        el.style.pointerEvents = isCurrent && state.opacity > 0.35 ? 'auto' : 'none';
-        el.style.visibility = state.opacity <= 0.004 ? 'hidden' : 'visible';
+        if (!state.visible) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          el.style.visibility = 'hidden';
+          el.style.zIndex = '0';
+          el.style.transform = `translate3d(0, ${state.translateYVh}vh, 0) scale(1)`;
+        } else {
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+          el.style.visibility = 'visible';
+          el.style.zIndex = '10';
+          el.style.transform = `translate3d(0, ${state.translateYVh.toFixed(3)}vh, 0) scale(1)`;
+        }
       }
     };
 
@@ -363,12 +370,12 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
     <section
       id="work"
       ref={trackRef}
-      className="relative scroll-mt-0 h-[600vh]"
+      className="relative scroll-mt-0 h-[900vh]"
     >
-      {/* Invisible scroll-stop anchors so quick-routes jump directly to each case segment */}
+      {/* Scroll-stop anchors landing directly in the center lock phase of each case */}
       {projects.map((project, idx) => {
-        const targetProgress = idx === 0 ? 0 : (idx + 0.45) / total;
-        const topPercent = (targetProgress * ((total - 1) / total)) * 100;
+        const targetProgress = idx === 0 ? 0 : (idx + 0.5) / total;
+        const topPercent = (targetProgress * ((total * 1.5 - 1) / (total * 1.5))) * 100;
         return (
           <div
             key={`anchor-${project.id}`}
@@ -389,7 +396,7 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
           </div>
         </div>
 
-        {/* Layered depth stack of all 6 case studies */}
+        {/* Strict non-overlapping vertical conveyor */}
         {projects.map((project, idx) => (
           <article
             key={project.id}
