@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { SiteCopy } from '../data/i18n';
 import { StoryFocus } from './StoryFocus';
 
@@ -162,7 +162,7 @@ export function Experience({ copy }: ExperienceProps) {
                     {item.role}
                   </span>
 
-                  {/* Right scope / impact note + subtle sliding arrow */}
+                  {/* Right scope / impact note + animated rotating + glyph */}
                   <div className="flex items-center justify-between sm:justify-end gap-3 pl-[18px] sm:pl-0 sm:col-span-3">
                     {item.note ? (
                       <span
@@ -180,20 +180,16 @@ export function Experience({ copy }: ExperienceProps) {
                       </span>
                     )}
 
-                    <a
-                      href={LINKEDIN_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={`${item.company} on LinkedIn`}
-                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#FF6B3D]/40 text-[#FF6B3D] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[#FF6B3D] hover:text-[#0B0B0A] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D] ${
+                    <span
+                      aria-hidden="true"
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                         isActive
-                          ? 'opacity-100 translate-x-0 translate-y-0 scale-100'
-                          : 'opacity-0 -translate-x-2 translate-y-1 scale-90 pointer-events-none sm:pointer-events-auto'
+                          ? 'border-[#FF6B3D] bg-[#FF6B3D]/12 text-[#FF6B3D] rotate-90 scale-105'
+                          : 'border-[#0B0B0A]/12 dark:border-white/12 text-[#0B0B0A]/35 dark:text-white/35 rotate-0 scale-100'
                       }`}
                     >
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
+                      <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                    </span>
                   </div>
                 </li>
               );

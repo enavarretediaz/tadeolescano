@@ -208,6 +208,9 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
   const animRafRef = useRef(0);
   const lastWheelRef = useRef(0);
   const lockUntilRef = useRef(0);
+  const gestureLockedRef = useRef(false);
+  const accumDeltaRef = useRef(0);
+  const lastAbsDeltaRef = useRef(0);
 
   useEffect(() => {
     const mqWide = window.matchMedia('(min-width: 768px)');
@@ -254,10 +257,12 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
         return;
       }
 
-      const duration = 500;
+      const duration = 560;
       const startTime = performance.now();
       isAnimatingRef.current = true;
-      lockUntilRef.current = startTime + duration + 160;
+      gestureLockedRef.current = true;
+      accumDeltaRef.current = 0;
+      lockUntilRef.current = startTime + duration + 320;
 
       const step = (now: number) => {
         const elapsed = now - startTime;
@@ -323,13 +328,19 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
   }, [isDesktop, total]);
 
   // Step-by-step wheel snap controller strictly while inside #work
+  // Enforces strictly ONE slide transition per scroll gesture (handles trackpad inertia cleanly)
   useEffect(() => {
     if (!isDesktop) return;
+
+    const GESTURE_RESET_MS = 240;
+    const DELTA_THRESHOLD = 42;
 
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey) return;
       if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      if (Math.abs(e.deltaY) < 4) return;
+
+      const absDelta = Math.abs(e.deltaY);
+      if (absDelta < 2) return;
 
       const section = sectionRef.current;
       if (!section) return;
@@ -337,6 +348,17 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
       const now = performance.now();
       const sRect = section.getBoundingClientRect();
       const vh = window.innerHeight || 1;
+      const gap = now - lastWheelRef.current;
+      const prevAbsDelta = lastAbsDeltaRef.current;
+
+      lastWheelRef.current = now;
+      lastAbsDeltaRef.current = absDelta;
+
+      // A genuine pause in wheel events starts a brand new scroll gesture
+      if (gap > GESTURE_RESET_MS) {
+        gestureLockedRef.current = false;
+        accumDeltaRef.current = 0;
+      }
 
       // Determine if #work is actively occupying the viewport
       const insideWork = sRect.top <= vh * 0.15 && sRect.bottom >= vh * 0.85;
@@ -359,29 +381,22 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
 
       const direction = e.deltaY > 0 ? 1 : -1;
 
-      // If still animating or within momentum cooldown, swallow the wheel event inside #work
+      // Hard block during animation or post-snap cooldown
       if (isAnimatingRef.current || now < lockUntilRef.current) {
-        const gap = now - lastWheelRef.current;
-        lastWheelRef.current = now;
-        if (gap < 200 || isAnimatingRef.current) {
+        e.preventDefault();
+        return;
+      }
+
+      // If this gesture already advanced a slide, suppress trailing trackpad inertia
+      // unless the user starts a clear new deliberate acceleration spike
+      if (gestureLockedRef.current) {
+        const isFreshIntent = absDelta >= 48 && absDelta > prevAbsDelta * 2.4 && gap > 70;
+        if (!isFreshIntent) {
           e.preventDefault();
           return;
         }
-      }
-
-      lastWheelRef.current = now;
-
-      // Ensure entering slide 0 from above or slide 5 from below centers it before advancing
-      if (direction === 1 && sRect.top > 32) {
-        e.preventDefault();
-        scrollToSlide(0);
-        return;
-      }
-
-      if (direction === -1 && sRect.bottom < vh - 32) {
-        e.preventDefault();
-        scrollToSlide(total - 1);
-        return;
+        gestureLockedRef.current = false;
+        accumDeltaRef.current = 0;
       }
 
       // Allow clean natural exit above slide 1 (back toward About / video showcase)
@@ -390,25 +405,45 @@ export function CaseStudies({ copy }: CaseStudiesProps) {
       }
 
       // Allow clean natural exit below slide 6 (forward into Experience)
-      if (
-        direction === 1 &&
-        closestIdx === total - 1 &&
-        sRect.bottom <= vh + 36
-      ) {
+      if (direction === 1 && closestIdx === total - 1 && sRect.bottom <= vh + 36) {
+        return;
+      }
+
+      // Prevent native drift while accumulating deliberate gesture delta inside #work
+      e.preventDefault();
+
+      // Reset accumulator if user reverses direction mid-gesture
+      if (accumDeltaRef.current !== 0 && Math.sign(accumDeltaRef.current) !== direction) {
+        accumDeltaRef.current = 0;
+      }
+
+      // Normalize line/page wheel modes to approximate pixels
+      const unitScale = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? vh : 1;
+      accumDeltaRef.current += e.deltaY * unitScale;
+
+      if (Math.abs(accumDeltaRef.current) < DELTA_THRESHOLD) {
+        return;
+      }
+
+      // Ensure entering slide 0 from above or slide 5 from below centers it before advancing
+      if (direction === 1 && sRect.top > 32) {
+        scrollToSlide(0);
+        return;
+      }
+
+      if (direction === -1 && sRect.bottom < vh - 32) {
+        scrollToSlide(total - 1);
         return;
       }
 
       const nextIdx = Math.max(0, Math.min(total - 1, closestIdx + direction));
       if (nextIdx === closestIdx) {
-        // Re-align the boundary slide cleanly before exiting on the next scroll
         if (minDist > 12) {
-          e.preventDefault();
           scrollToSlide(closestIdx);
         }
         return;
       }
 
-      e.preventDefault();
       scrollToSlide(nextIdx);
     };
 

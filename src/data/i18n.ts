@@ -124,7 +124,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       eyebrow: 'Growth marketing + GTM systems',
       h1: 'A growth marketer who also builds the systems.',
       subtitle:
-        '8+ years in paid media, CRO and go-to-market for SaaS, eCommerce and marketplaces across LATAM and Europe.',
+        "GTM Engineer and Growth Marketer. For eight years I've built acquisition, experimentation and go-to-market systems for B2B SaaS, marketplaces and consumer brands across Latin America, the UK and Europe.",
       ctaPrimary: 'Get in touch',
       ctaSecondary: 'See the work',
       portraitCaption: 'LATAM · Europe',
@@ -132,10 +132,10 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       workedWithLabel: 'worked with:',
       playVideoLabel: 'Play video',
       quickRoutes: [
-        { label: 'Pensero AI · USD 20M pipeline', targetId: 'experience' },
-        { label: 'TUL · LATAM expansion', targetId: 'tul' },
-        { label: 'Alegra POS · 6,000% growth', targetId: 'alegra-pos' },
-        { label: 'About · Growth system', targetId: 'about' },
+        { label: '+8 years of experience', targetId: 'experience' },
+        { label: 'Based in Spain, working globally', targetId: 'about' },
+        { label: 'GTM engineering & growth', targetId: 'work' },
+        { label: 'Languages: ES · EN (C2) · PT (C1)', targetId: 'about' },
       ],
     },
     workedWith: {
@@ -332,7 +332,6 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       subtitleSuffix: '.',
       items: [
         { company: 'Pensero AI', role: 'GTM & pipeline', note: '$20M pipeline' },
-        { company: 'ZRSOC', role: 'Growth', note: '' },
         {
           company: 'Product Hackers',
           role: 'Lead Growth Manager · client Hey!Broadband',
@@ -399,7 +398,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       eyebrow: 'Growth marketing + sistemas GTM',
       h1: 'Un growth marketer que también construye los sistemas.',
       subtitle:
-        'Más de 8 años en paid media, CRO y go-to-market para SaaS, eCommerce y marketplaces en LATAM y Europa.',
+        'GTM Engineer y Growth Marketer. Durante ocho años construí sistemas de adquisición, experimentación y go-to-market para SaaS B2B, marketplaces y marcas de consumo en Latinoamérica, Reino Unido y Europa.',
       ctaPrimary: 'Agendar llamada',
       ctaSecondary: 'Ver el trabajo',
       portraitCaption: 'LATAM · Europa',
@@ -407,10 +406,10 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       workedWithLabel: 'worked with:',
       playVideoLabel: 'Reproducir video',
       quickRoutes: [
-        { label: 'Pensero AI · USD 20M en pipeline', targetId: 'experience' },
-        { label: 'TUL · Expansión LATAM', targetId: 'tul' },
-        { label: 'Alegra POS · +6,000% usuarios', targetId: 'alegra-pos' },
-        { label: 'Sobre mí · Sistema de growth', targetId: 'about' },
+        { label: '+8 años de experiencia', targetId: 'experience' },
+        { label: 'Con base en España, trabajo global', targetId: 'about' },
+        { label: 'GTM engineering y growth', targetId: 'work' },
+        { label: 'Idiomas: ES · EN (C2) · PT (C1)', targetId: 'about' },
       ],
     },
     workedWith: {
@@ -607,7 +606,6 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       subtitleSuffix: '.',
       items: [
         { company: 'Pensero AI', role: 'GTM y pipeline', note: '$20M pipeline' },
-        { company: 'ZRSOC', role: 'Growth', note: '' },
         {
           company: 'Product Hackers',
           role: 'Lead Growth Manager · cliente Hey!Broadband',

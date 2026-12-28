@@ -109,20 +109,18 @@ export function Hero({ copy, onSelectStudy }: HeroProps) {
                 {copy.subtitle}
               </p>
 
-              {/* Interactive quick-route selector nodes matching the circuit style */}
+              {/* Profile metadata badges */}
               <div
                 className="animate-fade-up mt-7 flex flex-wrap items-center gap-2.5"
                 style={{ animationDelay: '440ms' }}
               >
                 {copy.quickRoutes.map((route) => (
-                  <button
-                    key={route.targetId}
-                    type="button"
-                    onClick={() => onSelectStudy(route.targetId)}
-                    className="rounded-full border border-[#0B0B0A]/15 dark:border-white/15 bg-white/60 dark:bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-[#0B0B0A]/80 dark:text-white/80 hover:border-[#FF6B3D] dark:hover:border-[#FF6B3D] hover:text-[#FF6B3D] dark:hover:text-[#FF6B3D] hover:-translate-y-0.5 transition-all active:scale-95 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D]"
+                  <span
+                    key={route.label}
+                    className="rounded-full border border-[#0B0B0A]/15 dark:border-white/15 bg-white/60 dark:bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-[#0B0B0A]/80 dark:text-white/80 hover:border-[#FF6B3D]/60 dark:hover:border-[#FF6B3D]/60 transition-colors whitespace-nowrap shrink-0"
                   >
                     {route.label}
-                  </button>
+                  </span>
                 ))}
               </div>
 
