@@ -3,68 +3,156 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ParallaxBackground } from './components/ParallaxBackground';
-import { PulseCatchGame } from './components/PulseCatchGame';
+import { useEffect, useState } from 'react';
+import { About } from './components/About';
+import { BackToTop } from './components/BackToTop';
+import { CaseStudies } from './components/CaseStudies';
+import { CursorAura } from './components/CursorAura';
+import { Experience } from './components/Experience';
+import { Footer, LegalRoute } from './components/Footer';
+import { Header } from './components/Header';
+import { Hero } from './components/Hero';
+import { LegalPage } from './components/LegalPage';
+import { ParallaxBackdrop } from './components/ParallaxBackdrop';
+import { VideoShowcase } from './components/VideoShowcase';
+import { Language, SITE_COPY } from './data/i18n';
+
+function parseLegalHash(hash: string): LegalRoute | null {
+  if (hash === '#aviso-legal') return 'aviso-legal';
+  if (hash === '#politica-privacidad') return 'politica-privacidad';
+  return null;
+}
+
+function safeGetStorage(key: string): string | null {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSetStorage(key: string, value: string): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(key, value);
+    }
+  } catch {
+    // Ignore storage restrictions in sandboxed iframes
+  }
+}
 
 export default function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    return safeGetStorage('tadeo-theme-preference') === 'dark' ? 'dark' : 'light';
+  });
+
+  const [lang, setLang] = useState<Language>(() => {
+    return safeGetStorage('tadeo-lang') === 'es' ? 'es' : 'en';
+  });
+
+  const [legalPage, setLegalPage] = useState<LegalRoute | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return parseLegalHash(window.location.hash);
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    safeSetStorage('tadeo-theme-preference', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    safeSetStorage('tadeo-lang', lang);
+  }, [lang]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const nextLegal = parseLegalHash(window.location.hash);
+      setLegalPage(nextLegal);
+      if (nextLegal) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const copy = SITE_COPY[lang];
+
+  const handleOpenLegal = (page: LegalRoute) => {
+    window.location.hash = page;
+    setLegalPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCloseLegal = () => {
+    setLegalPage(null);
+    window.history.pushState(null, '', window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectStudy = (targetId: string) => {
+    if (legalPage) {
+      setLegalPage(null);
+    }
+    window.requestAnimationFrame(() => {
+      const target =
+        document.getElementById(targetId) ??
+        (targetId === 'pensero-ai' ||
+        targetId === 'coderhouse' ||
+        targetId === 'cryptomate'
+          ? document.getElementById('experience')
+          : document.getElementById('work'));
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   return (
-    <div className="relative min-h-dvh w-full bg-[#0B0F19] text-slate-100 flex flex-col justify-between overflow-x-hidden">
-      {/* Multi-layer interactive parallax background */}
-      <ParallaxBackground />
-
-      {/* Main centered composition */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-10 pb-8 sm:px-8 sm:py-12">
-        <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center">
-          {/* Animated top domain badge with pulsing indicator */}
-          <div className="animate-stagger-1 mb-6 inline-flex items-center gap-2.5 rounded-full border border-slate-700/60 bg-slate-900/55 px-4 py-1.5 backdrop-blur-md shadow-[0_0_24px_rgba(56,189,248,0.1)]">
-            <span className="relative flex h-2.5 w-2.5 items-center justify-center" aria-hidden="true">
-              <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#38BDF8]" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" />
-            </span>
-            <span className="text-xs sm:text-sm font-medium tracking-wide text-slate-200 whitespace-nowrap">
-              tadeolescano.com
-            </span>
-          </div>
-
-          {/* Primary headline */}
-          <h1
-            className="animate-stagger-2 text-[clamp(2rem,4.5vw,3.5rem)] font-bold leading-[1.1] tracking-[-0.03em] text-slate-50 max-w-2xl"
-            style={{ textWrap: 'balance' }}
-          >
-            Sitio en diseño y{' '}
-            <span className="bg-gradient-to-r from-[#38BDF8] via-sky-200 to-[#818CF8] bg-clip-text text-transparent">
-              producción
-            </span>
-          </h1>
-
-          {/* Brief subtitle */}
-          <p className="animate-stagger-3 mt-4 mb-8 sm:mb-10 max-w-xl text-sm sm:text-base leading-relaxed text-slate-400 tracking-[0.005em]">
-            Estamos construyendo una nueva experiencia digital. Mientras tanto, pon a prueba tus reflejos.
-          </p>
-
-          {/* Integrated HTML5 Canvas Arcade Minigame */}
-          <PulseCatchGame />
-        </div>
-      </main>
-
-      {/* Mandatory discrete footer */}
-      <footer className="relative z-10 animate-stagger-5 w-full px-5 pb-6 pt-2 text-center">
-        <p className="text-xs sm:text-sm text-slate-400/90 tracking-wide">
-          Sitio Web en diseño por{' '}
-          <a
-            href="https://ericknavarrete.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative inline-block font-medium text-slate-200 transition-colors duration-200 hover:text-[#38BDF8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] rounded-sm"
-          >
-            Erick
-            <span
-              aria-hidden="true"
-              className="absolute left-0 -bottom-0.5 h-[1.5px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#38BDF8] to-[#818CF8] transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100"
+    <div className="min-h-screen bg-white dark:bg-[#0B0B0A] text-[#0B0B0A] dark:text-white transition-colors duration-300">
+      <CursorAura />
+      <Header
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+        lang={lang}
+        onChangeLang={setLang}
+        copy={copy.nav}
+      />
+      {legalPage ? (
+        <>
+          <main id="main-content">
+            <LegalPage
+              page={legalPage}
+              lang={lang}
+              onClose={handleCloseLegal}
+              onSwitchPage={handleOpenLegal}
             />
-          </a>
-        </p>
-      </footer>
+          </main>
+          <Footer copy={copy.footer} theme={theme} onOpenLegal={handleOpenLegal} />
+        </>
+      ) : (
+        <>
+          <main id="main-content">
+            <Hero copy={copy.hero} onSelectStudy={handleSelectStudy} />
+            <VideoShowcase playAriaLabel={copy.hero.playVideoLabel} />
+            <div className="relative bg-white dark:bg-[#0B0B0A] transition-colors duration-300">
+              <ParallaxBackdrop
+                continuous
+                speedY={0.22}
+                speedX={-0.06}
+                glowPosition="center"
+              />
+              <div className="relative z-10">
+                <About copy={copy.about} />
+                <CaseStudies copy={copy.work} />
+                <Experience copy={copy.experience} />
+                <Footer copy={copy.footer} theme={theme} onOpenLegal={handleOpenLegal} />
+              </div>
+            </div>
+          </main>
+        </>
+      )}
+      <BackToTop label={copy.footer.backToTopLabel} />
     </div>
   );
 }

@@ -1,134 +1,233 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   html {
-    background-color: #0B0F19;
-    color: #F1F5F9;
-    font-family: var(--font-sans);
-    color-scheme: dark;
+    scroll-behavior: smooth;
+    font-family: "Host Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #0B0B0A;
+    background-color: #FFFFFF;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    color: #FFFFFF;
+    background-color: #0B0B0A;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 
   body {
-    background-color: #0B0F19;
-    overflow-x: hidden;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Host Grotesk", sans-serif;
+    text-wrap: balance;
+  }
+
+  .font-mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 }
 
-@keyframes fadeInUp {
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 11, 10, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 11, 10, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes fade-up-spring {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    filter: blur(5px);
+    transform: translate3d(0, 22px, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes pulseRing {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.75;
-  }
-  70% {
-    transform: scale(2.15);
-    opacity: 0;
-  }
+@keyframes float-slow {
+  0%,
   100% {
-    transform: scale(2.15);
-    opacity: 0;
-  }
-}
-
-@keyframes slowFloat {
-  0%, 100% {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, -12px, 0);
   }
 }
 
-.animate-stagger-1 {
-  opacity: 0;
-  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
-}
-
-.animate-stagger-2 {
-  opacity: 0;
-  animation: fadeInUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
-}
-
-.animate-stagger-3 {
-  opacity: 0;
-  animation: fadeInUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
-}
-
-.animate-stagger-4 {
-  opacity: 0;
-  animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
-}
-
-.animate-stagger-5 {
-  opacity: 0;
-  animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.52s forwards;
-}
-
-.animate-pulse-ring {
-  animation: pulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-}
-
-/* Hover border glow card utility */
-.glass-glow-card {
-  position: relative;
-  background: rgba(15, 23, 42, 0.58);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-.glass-glow-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(56, 189, 248, 0.48),
-    rgba(129, 140, 248, 0.22) 38%,
-    rgba(148, 163, 184, 0.12) 70%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  opacity: 0.75;
-  transition: opacity 0.25s ease;
-}
-
-.glass-glow-card:hover::before {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-stagger-1,
-  .animate-stagger-2,
-  .animate-stagger-3,
-  .animate-stagger-4,
-  .animate-stagger-5 {
-    opacity: 1;
-    animation: none;
-    transform: none;
+@keyframes float-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
-
-  .animate-pulse-ring {
-    animation: none;
+  50% {
+    transform: translate3d(8px, 10px, 0) rotate(3deg);
   }
 }
+
+@keyframes orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes signal-dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes circuit-flow {
+  from {
+    stroke-dashoffset: 220;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes node-ripple {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes timer-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes sheen-slide {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up-spring 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 7.5s ease-in-out infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbit-slow 46s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-reverse 34s linear infinite;
+}
+
+.animate-marquee {
+  animation: marquee-scroll 36s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-signal-dash {
+  animation: signal-dash 1.35s linear infinite;
+}
+
+.animate-circuit-flow {
+  animation: circuit-flow 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-node-ripple {
+  animation: node-ripple 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-timer-fill {
+  animation: timer-fill 3.2s linear forwards;
+}
+
+.group:hover .animate-sheen-hover {
+  animation: sheen-slide 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes chart-draw {
+  from {
+    stroke-dashoffset: 480;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-chart-draw {
+  stroke-dasharray: 480;
+  stroke-dashoffset: 0;
+  animation: chart-draw 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
