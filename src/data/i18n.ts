@@ -45,6 +45,9 @@ export interface SiteCopy {
   hero: {
     eyebrow: string;
     h1: string;
+    h1Lines: [string, string, string];
+    h1Prefix: string;
+    rotatingWords: string[];
     subtitle: string;
     ctaPrimary: string;
     ctaSecondary: string;
@@ -53,6 +56,26 @@ export interface SiteCopy {
     workedWithLabel: string;
     playVideoLabel: string;
     quickRoutes: Array<{ label: string; targetId: string }>;
+    telemetry: {
+      liveLabel: string;
+      previewLabel: string;
+      tabs: {
+        pipeline: string;
+        paid: string;
+        retention: string;
+      };
+      kpis: {
+        pipelineGenerated: string;
+        deliverabilityLift: string;
+        abmReplyRate: string;
+        monthlyAdSpend: string;
+        launchRoas: string;
+        ecommTransactions: string;
+        userGrowth: string;
+        countriesScaled: string;
+        studentsTrained: string;
+      };
+    };
   };
   workedWith: {
     heading: string;
@@ -63,6 +86,7 @@ export interface SiteCopy {
     label: string;
     heading: string;
     body: string;
+    portraitMetric: string;
     capabilities: string[];
     stats: Array<{ value: string; label: string }>;
   };
@@ -78,6 +102,7 @@ export interface SiteCopy {
     subtitlePrefix: string;
     subtitleLinkText: string;
     subtitleSuffix: string;
+    metaLabel: string;
     items: ExperienceItem[];
   };
   footer: {
@@ -116,13 +141,16 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       about: 'About',
       work: 'Work',
       experience: 'Experience',
-      bookCall: 'Hablemos',
+      bookCall: 'Get in touch',
       themeLabel: 'Toggle color theme',
       langLabel: 'Switch language',
     },
     hero: {
       eyebrow: 'Growth marketing + GTM systems',
       h1: 'A growth marketer who also builds the systems.',
+      h1Lines: ['Traffic is the', 'easy part.', 'I build growth'],
+      h1Prefix: 'that',
+      rotatingWords: ['pays back', 'compounds', 'converts', 'scales'],
       subtitle:
         "GTM Engineer and Growth Marketer. For eight years I've built acquisition, experimentation and go-to-market systems for B2B SaaS, marketplaces and consumer brands across Latin America, the UK and Europe.",
       ctaPrimary: 'Get in touch',
@@ -137,6 +165,26 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
         { label: 'GTM engineering & growth', targetId: 'work' },
         { label: 'Languages: ES · EN (C2) · PT (C1)', targetId: 'about' },
       ],
+      telemetry: {
+        liveLabel: 'Live telemetry',
+        previewLabel: 'Interactive preview',
+        tabs: {
+          pipeline: 'Pipeline',
+          paid: 'Paid Media',
+          retention: 'Retention',
+        },
+        kpis: {
+          pipelineGenerated: 'Pipeline generated',
+          deliverabilityLift: 'Deliverability lift',
+          abmReplyRate: 'ABM reply rate',
+          monthlyAdSpend: 'Monthly ad spend',
+          launchRoas: 'Launch ROAS',
+          ecommTransactions: 'E-comm transactions',
+          userGrowth: 'User growth',
+          countriesScaled: 'Countries scaled',
+          studentsTrained: 'Students trained',
+        },
+      },
     },
     workedWith: {
       heading: 'Worked with',
@@ -160,6 +208,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       label: 'About me',
       heading: 'I turn scattered marketing into a growth system.',
       body: 'I started in paid media and brand launches and moved toward owning growth end to end: positioning, acquisition, conversion, retention and the measurement that ties them together. I work best between teams, with Product, Engineering and Sales, turning data into decisions and making sure what we test actually ships. Based in Barcelona; I work in Spanish, English and Portuguese.',
+      portraitMetric: '8+ yrs GTM',
       capabilities: [
         'Go-to-market strategy',
         'Experimentation & CRO',
@@ -330,6 +379,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       subtitlePrefix: 'B2B SaaS, marketplaces, fintech and consumer brands. Full history on ',
       subtitleLinkText: 'LinkedIn',
       subtitleSuffix: '.',
+      metaLabel: 'companies · SaaS / B2C / Fintech',
       items: [
         { company: 'Pensero AI', role: 'GTM & pipeline', note: '$20M pipeline' },
         {
@@ -378,7 +428,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       linkedin: '+ LinkedIn',
       wordmark: 'LEscano',
       backToTopLabel: 'Back to top',
-      designByPrefix: 'Diseño ',
+      designByPrefix: 'Designed by ',
       designByName: 'Erick',
       legalNotice: 'Legal Notice',
       privacyPolicy: 'Privacy Policy',
@@ -397,13 +447,16 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
     hero: {
       eyebrow: 'Growth marketing + sistemas GTM',
       h1: 'Un growth marketer que también construye los sistemas.',
+      h1Lines: ['El tráfico es', 'lo fácil.', 'Hago growth'],
+      h1Prefix: 'que',
+      rotatingWords: ['se paga', 'escala', 'convierte', 'perdura'],
       subtitle:
         'GTM Engineer y Growth Marketer. Durante ocho años construí sistemas de adquisición, experimentación y go-to-market para SaaS B2B, marketplaces y marcas de consumo en Latinoamérica, Reino Unido y Europa.',
-      ctaPrimary: 'Agendar llamada',
+      ctaPrimary: 'Hablemos',
       ctaSecondary: 'Ver el trabajo',
       portraitCaption: 'LATAM · Europa',
       portraitMetric: '+8 años GTM',
-      workedWithLabel: 'worked with:',
+      workedWithLabel: 'trabajé con:',
       playVideoLabel: 'Reproducir video',
       quickRoutes: [
         { label: '+8 años de experiencia', targetId: 'experience' },
@@ -411,6 +464,26 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
         { label: 'GTM engineering y growth', targetId: 'work' },
         { label: 'Idiomas: ES · EN (C2) · PT (C1)', targetId: 'about' },
       ],
+      telemetry: {
+        liveLabel: 'Telemetría en vivo',
+        previewLabel: 'Vista interactiva',
+        tabs: {
+          pipeline: 'Pipeline',
+          paid: 'Paid Media',
+          retention: 'Retención',
+        },
+        kpis: {
+          pipelineGenerated: 'Pipeline generado',
+          deliverabilityLift: 'Mejora en entregabilidad',
+          abmReplyRate: 'Tasa de respuesta ABM',
+          monthlyAdSpend: 'Inversión mensual',
+          launchRoas: 'ROAS de lanzamiento',
+          ecommTransactions: 'Transacciones e-comm',
+          userGrowth: 'Crecimiento de usuarios',
+          countriesScaled: 'Países escalados',
+          studentsTrained: 'Alumnos formados',
+        },
+      },
     },
     workedWith: {
       heading: 'Empresas con las que trabajé',
@@ -434,6 +507,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       label: 'Sobre mí',
       heading: 'Convierto el marketing disperso en un sistema de crecimiento.',
       body: 'Empecé en paid media y lanzamientos de marca y evolucioné hacia liderar el crecimiento de punta a punta: posicionamiento, adquisición, conversión, retención y la medición que los conecta. Trabajo mejor entre equipos, junto a Producto, Ingeniería y Ventas, transformando datos en decisiones y asegurando que lo que testeamos realmente salga a producción. Con base en Barcelona; trabajo en español, inglés y portugués.',
+      portraitMetric: '+8 años GTM',
       capabilities: [
         'Estrategia go-to-market',
         'Experimentación y CRO',
@@ -604,6 +678,7 @@ export const SITE_COPY: Record<Language, SiteCopy> = {
       subtitlePrefix: 'SaaS B2B, marketplaces, fintech y marcas de consumo. Historial completo en ',
       subtitleLinkText: 'LinkedIn',
       subtitleSuffix: '.',
+      metaLabel: 'empresas · SaaS / B2C / Fintech',
       items: [
         { company: 'Pensero AI', role: 'GTM y pipeline', note: '$20M pipeline' },
         {

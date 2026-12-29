@@ -23,9 +23,9 @@ export function Header({
   const [scrollProgress, setScrollProgress] = useState(0);
 
   const navLinks = [
-    { id: 'about', label: 'About', href: '#about' },
-    { id: 'work', label: 'Work', href: '#work' },
-    { id: 'experience', label: 'Experience', href: '#experience' },
+    { id: 'about', label: copy.about, href: '#about' },
+    { id: 'work', label: copy.work, href: '#work' },
+    { id: 'experience', label: copy.experience, href: '#experience' },
   ];
 
   useEffect(() => {
@@ -183,7 +183,7 @@ export function Header({
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center rounded-lg bg-[#FF6B3D] px-4 py-2 text-sm font-semibold text-[#0B0B0A] hover:bg-[#FF825C] transition-all active:scale-95 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0B0A] dark:focus-visible:outline-[#FF6B3D]"
               >
-                Get in touch
+                {copy.bookCall}
               </a>
             </Magnetic>
           </div>
@@ -211,7 +211,7 @@ export function Header({
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-lg bg-[#FF6B3D] px-3 py-2 text-xs font-semibold text-[#0B0B0A] whitespace-nowrap shrink-0"
             >
-              Get in touch
+              {copy.bookCall}
             </a>
             <button
               type="button"

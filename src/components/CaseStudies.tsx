@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SelectedWorkProject, SiteCopy } from '../data/i18n';
+import { FunnelSystemCard, RegionalEngineCard } from './CaseStudyCards';
 import { MediaSlot } from './MediaSlot';
 import { StoryFocus } from './StoryFocus';
 
@@ -69,80 +70,11 @@ function ProjectVisual({ project }: { project: SelectedWorkProject }) {
   }
 
   if (project.visualType === 'funnel-card' && project.funnelCard) {
-    const { label, rows, closing } = project.funnelCard;
-    return (
-      <div className="rounded-2xl border border-[#0B0B0A]/12 dark:border-white/12 bg-[#F5F5F4]/85 dark:bg-[#111110] p-6 sm:p-8">
-        <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FF6B3D]">
-          <span>{label}</span>
-        </div>
-
-        <div className="mt-6 divide-y divide-[#0B0B0A]/10 dark:divide-white/10 border-t border-b border-[#0B0B0A]/10 dark:border-white/10">
-          {rows.map((row) => (
-            <div
-              key={row.step}
-              className="group/row grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-12 sm:items-center sm:gap-4 transition-colors duration-200 hover:bg-[#0B0B0A]/[0.02] dark:hover:bg-white/[0.02]"
-            >
-              <span className="font-mono text-xs font-semibold text-[#FF6B3D] tabular-nums sm:col-span-2">
-                {row.step}
-              </span>
-              <span className="text-sm font-semibold text-[#0B0B0A] dark:text-white sm:col-span-4">
-                {row.title}
-              </span>
-              <span className="font-mono text-xs text-[#0B0B0A]/65 dark:text-white/60 sm:col-span-6">
-                {row.detail}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-6 text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#0B0B0A] dark:text-white">
-          {closing}
-        </p>
-      </div>
-    );
+    return <FunnelSystemCard data={project.funnelCard} />;
   }
 
   if (project.visualType === 'regional-card' && project.regionalCard) {
-    const { label, layers, markets } = project.regionalCard;
-    return (
-      <div className="rounded-2xl border border-[#0B0B0A]/12 dark:border-white/12 bg-[#F5F5F4]/85 dark:bg-[#111110] p-6 sm:p-8">
-        <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FF6B3D]">
-          <span>{label}</span>
-        </div>
-
-        <div className="mt-6 space-y-4">
-          {layers.map((layer) => (
-            <div
-              key={layer.title}
-              className="rounded-xl border border-[#0B0B0A]/10 dark:border-white/10 bg-white dark:bg-[#0B0B0A]/85 p-4"
-            >
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[#0B0B0A] dark:text-white">
-                {layer.title}
-              </p>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#0B0B0A]/70 dark:text-white/70 leading-relaxed">
-                {layer.detail}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-5 grid grid-cols-3 gap-3">
-          {markets.map((market) => (
-            <div
-              key={market.code}
-              className="group/market rounded-xl border border-[#0B0B0A]/10 dark:border-white/10 bg-white dark:bg-[#0B0B0A]/85 px-3.5 py-3 transition-colors duration-200 hover:border-[#FF6B3D]"
-            >
-              <span className="block font-mono text-lg font-bold text-[#FF6B3D]">
-                {market.code}
-              </span>
-              <span className="mt-0.5 block text-xs font-medium text-[#0B0B0A]/80 dark:text-white/80">
-                {market.name}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <RegionalEngineCard data={project.regionalCard} />;
   }
 
   return null;

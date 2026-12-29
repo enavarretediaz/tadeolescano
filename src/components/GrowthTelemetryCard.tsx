@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { SiteCopy } from '../data/i18n';
 
 type TelemetryTab = 'pipeline' | 'paid' | 'retention';
+type TelemetryCopy = SiteCopy['hero']['telemetry'];
 
 interface ChartPoint {
   x: number;
@@ -11,13 +13,12 @@ interface ChartPoint {
 
 interface KpiItem {
   value: string;
-  label: string;
+  labelKey: keyof TelemetryCopy['kpis'];
   source?: string;
 }
 
 interface TelemetryView {
   id: TelemetryTab;
-  tabLabel: string;
   linePath: string;
   areaPath: string;
   points: ChartPoint[];
@@ -29,7 +30,6 @@ const CYCLE_DURATION_MS = 5200;
 const TELEMETRY_VIEWS: Record<TelemetryTab, TelemetryView> = {
   pipeline: {
     id: 'pipeline',
-    tabLabel: 'Pipeline',
     linePath:
       'M 4 118 C 56 114, 86 100, 126 90 C 170 79, 200 70, 244 52 C 284 36, 316 26, 354 18',
     areaPath:
@@ -41,14 +41,13 @@ const TELEMETRY_VIEWS: Record<TelemetryTab, TelemetryView> = {
       { x: 354, y: 18, label: 'M12', value: '$20M' },
     ],
     kpis: [
-      { value: '$20M', label: 'Pipeline generated', source: 'Pensero AI' },
-      { value: '+75%', label: 'Deliverability lift' },
-      { value: '6%', label: 'ABM reply rate' },
+      { value: '$20M', labelKey: 'pipelineGenerated', source: 'Pensero AI' },
+      { value: '+75%', labelKey: 'deliverabilityLift' },
+      { value: '6%', labelKey: 'abmReplyRate' },
     ],
   },
   paid: {
     id: 'paid',
-    tabLabel: 'Paid Media',
     linePath:
       'M 4 120 C 52 108, 86 96, 126 78 C 168 59, 200 62, 244 44 C 284 28, 316 24, 354 20',
     areaPath:
@@ -60,14 +59,13 @@ const TELEMETRY_VIEWS: Record<TelemetryTab, TelemetryView> = {
       { x: 354, y: 20, label: 'Q4', value: '5×' },
     ],
     kpis: [
-      { value: '$300K', label: 'Monthly ad spend', source: 'NotCo' },
-      { value: '4:1', label: 'Launch ROAS', source: 'NUK' },
-      { value: '5×', label: 'E-comm transactions' },
+      { value: '$300K', labelKey: 'monthlyAdSpend', source: 'NotCo' },
+      { value: '4:1', labelKey: 'launchRoas', source: 'NUK' },
+      { value: '5×', labelKey: 'ecommTransactions' },
     ],
   },
   retention: {
     id: 'retention',
-    tabLabel: 'Retention',
     linePath:
       'M 4 122 C 56 118, 96 112, 136 96 C 180 78, 214 52, 256 34 C 294 22, 322 18, 354 16',
     areaPath:
@@ -79,9 +77,9 @@ const TELEMETRY_VIEWS: Record<TelemetryTab, TelemetryView> = {
       { x: 354, y: 16, label: 'M12', value: '6,000%' },
     ],
     kpis: [
-      { value: '6,000%', label: 'User growth', source: 'Alegra POS' },
-      { value: '10+', label: 'Countries scaled' },
-      { value: '3,000+', label: 'Students trained', source: 'Coderhouse' },
+      { value: '6,000%', labelKey: 'userGrowth', source: 'Alegra POS' },
+      { value: '10+', labelKey: 'countriesScaled' },
+      { value: '3,000+', labelKey: 'studentsTrained', source: 'Coderhouse' },
     ],
   },
 };
@@ -140,7 +138,11 @@ function AnimatedKpiValue({ value, animKey }: { value: string; animKey: string }
   return <>{display}</>;
 }
 
-export function GrowthTelemetryCard() {
+interface GrowthTelemetryCardProps {
+  copy: TelemetryCopy;
+}
+
+export function GrowthTelemetryCard({ copy }: GrowthTelemetryCardProps) {
   const [activeTab, setActiveTab] = useState<TelemetryTab>('pipeline');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [isPaused, setIsPaused] = useState(false);
@@ -155,7 +157,6 @@ export function GrowthTelemetryCard() {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Auto-cycle smoothly across telemetry views unless hovered or reduced-motion is enabled
   useEffect(() => {
     if (isPaused || reducedMotion) return;
 
@@ -192,7 +193,7 @@ export function GrowthTelemetryCard() {
         setHoveredIdx(null);
       }}
     >
-      {/* 1 & 2. Open header row with live radar status + minimal underline tabs */}
+      {/* Open header row with live radar status + minimal underline tabs */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#0B0B0A]/12 dark:border-white/12">
         <div className="inline-flex items-center gap-2.5 pb-3">
           <span aria-hidden="true" className="relative flex h-2 w-2 items-center justify-center">
@@ -200,7 +201,7 @@ export function GrowthTelemetryCard() {
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#FF6B3D]" />
           </span>
           <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#0B0B0A]/60 dark:text-white/60">
-            Live telemetry
+            {copy.liveLabel}
           </span>
         </div>
 
@@ -210,7 +211,6 @@ export function GrowthTelemetryCard() {
           className="flex items-center gap-5 sm:gap-6"
         >
           {TAB_ORDER.map((tabKey) => {
-            const tab = TELEMETRY_VIEWS[tabKey];
             const isSelected = activeTab === tabKey;
             return (
               <button
@@ -225,7 +225,7 @@ export function GrowthTelemetryCard() {
                     : 'font-medium text-[#0B0B0A]/45 dark:text-white/45 hover:text-[#0B0B0A] dark:hover:text-white'
                 }`}
               >
-                {tab.tabLabel}
+                {copy.tabs[tabKey]}
                 {isSelected && (
                   <span
                     aria-hidden="true"
@@ -250,14 +250,14 @@ export function GrowthTelemetryCard() {
         </div>
       </div>
 
-      {/* 3. Open Full-Bleed Animated SVG Chart directly on canvas */}
+      {/* Open Full-Bleed Animated SVG Chart directly on canvas */}
       <div className="pt-6 pb-4">
         <svg
           key={animKey}
           viewBox="0 0 364 140"
           className="h-36 sm:h-40 w-full overflow-visible"
           role="img"
-          aria-label={`${view.tabLabel} growth trajectory chart`}
+          aria-label={`${copy.tabs[activeTab]} chart`}
         >
           <defs>
             <linearGradient id={`telemetry-open-fill-${activeTab}`} x1="0" y1="0" x2="0" y2="1">
@@ -273,7 +273,6 @@ export function GrowthTelemetryCard() {
             </filter>
           </defs>
 
-          {/* Subtle horizontal reference hairlines */}
           {[24, 58, 92, 126].map((yPos) => (
             <line
               key={yPos}
@@ -287,7 +286,6 @@ export function GrowthTelemetryCard() {
             />
           ))}
 
-          {/* Faint vertical hairline at focused node */}
           <line
             x1={focusPoint.x}
             y1={focusPoint.y}
@@ -300,14 +298,12 @@ export function GrowthTelemetryCard() {
             className="transition-all duration-300"
           />
 
-          {/* Subtle breathing fading area gradient */}
           <path
             d={view.areaPath}
             fill={`url(#telemetry-open-fill-${activeTab})`}
             className="animate-telemetry-area"
           />
 
-          {/* Smooth animated trajectory base line */}
           <path
             d={view.linePath}
             fill="none"
@@ -317,7 +313,6 @@ export function GrowthTelemetryCard() {
             className="animate-chart-draw"
           />
 
-          {/* Continuous traveling energy pulse sweeping along the live curve */}
           {!reducedMotion && (
             <path
               d={view.linePath}
@@ -330,7 +325,6 @@ export function GrowthTelemetryCard() {
             />
           )}
 
-          {/* Moving live beacon dot gliding smoothly from start to peak */}
           {!reducedMotion && (
             <circle r="3" fill="#FF6B3D" filter={`url(#telemetry-glow-${activeTab})`}>
               <animateMotion
@@ -352,7 +346,6 @@ export function GrowthTelemetryCard() {
             </circle>
           )}
 
-          {/* Interactive nodes + live expanding radar ripple at focused endpoint */}
           {view.points.map((pt, idx) => {
             const isFocus = idx === focusIdx;
             return (
@@ -401,7 +394,6 @@ export function GrowthTelemetryCard() {
             );
           })}
 
-          {/* Minimal sharp inline readout next to the focused dot */}
           <text
             x={isEndPoint ? focusPoint.x - 10 : focusPoint.x + 10}
             y={Math.max(12, focusPoint.y - 10)}
@@ -413,11 +405,11 @@ export function GrowthTelemetryCard() {
         </svg>
       </div>
 
-      {/* 4. Hairline-divided KPI row with animated count-up on tab switch */}
+      {/* Hairline-divided KPI row with animated count-up */}
       <dl className="grid grid-cols-3 divide-x divide-[#0B0B0A]/12 dark:divide-white/12 border-t border-[#0B0B0A]/12 dark:border-white/12 pt-5">
         {view.kpis.map((kpi, idx) => (
           <div
-            key={`${animKey}-${kpi.label}`}
+            key={`${animKey}-${kpi.labelKey}`}
             style={{ animationDelay: `${idx * 65}ms` }}
             className={`animate-telemetry-kpi ${
               idx === 0
@@ -431,7 +423,7 @@ export function GrowthTelemetryCard() {
               <AnimatedKpiValue value={kpi.value} animKey={animKey} />
             </dt>
             <dd className="mt-2 text-xs text-[#0B0B0A]/65 dark:text-white/65 leading-snug">
-              <span className="block">{kpi.label}</span>
+              <span className="block">{copy.kpis[kpi.labelKey]}</span>
               {kpi.source && (
                 <span className="mt-0.5 block font-mono text-[10.5px] text-[#FF6B3D]">
                   {kpi.source}
@@ -442,10 +434,10 @@ export function GrowthTelemetryCard() {
         ))}
       </dl>
 
-      {/* 5. Minimal monospace footer line */}
+      {/* Minimal monospace footer line */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#0B0B0A]/50 dark:text-white/50">
         <span>HubSpot · Clay · Apollo · n8n · GA4</span>
-        <span>Interactive preview</span>
+        <span>{copy.previewLabel}</span>
       </div>
     </div>
   );

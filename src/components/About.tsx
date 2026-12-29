@@ -116,10 +116,12 @@ export function About({ copy }: AboutProps) {
           <div className="font-mono text-xs font-semibold uppercase tracking-[0.14em]">
             <span className="text-[#FF6B3D]">{copy.label}</span>
           </div>
+        </StoryFocus>
 
-          <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-14">
-            {/* Left column: Enlarged interactive portrait of Tadeo (pinned top, never shifts) */}
-            <Parallax speed={-0.045} clamp={18} className="lg:col-span-5">
+        <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-14">
+          {/* Left column: Enlarged interactive portrait of Tadeo (pinned top, never shifts) */}
+          <Parallax speed={-0.045} clamp={18} className="lg:col-span-5">
+            <StoryFocus variant="media" rise={30}>
               <div
                 ref={portraitRef}
                 onMouseMove={handlePortraitMove}
@@ -167,29 +169,35 @@ export function About({ copy }: AboutProps) {
                   </div>
                   <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#FF6B3D]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B3D] animate-pulse" />
-                    8+ yrs GTM
+                    {copy.portraitMetric}
                   </span>
                 </div>
 
               </div>
-            </Parallax>
+            </StoryFocus>
+          </Parallax>
 
-            {/* Right column: Narrative, interactive capabilities, animated count-up stats */}
-            <div className="lg:col-span-7">
+          {/* Right column: Narrative, interactive capabilities, animated count-up stats */}
+          <div className="lg:col-span-7">
+            <StoryFocus rise={24}>
               <h2 className="text-3xl font-bold tracking-[-0.03em] text-[#0B0B0A] dark:text-white sm:text-4xl lg:text-[2.85rem] leading-[1.06]">
                 {copy.heading}
               </h2>
+            </StoryFocus>
 
+            <StoryFocus rise={24} stagger={14}>
               <p className="mt-6 max-w-2xl text-base sm:text-lg text-[#0B0B0A]/75 dark:text-white/75 leading-relaxed">
                 {copy.body}
               </p>
+            </StoryFocus>
 
-              {/* Interactive 6-item capabilities grid (fixed indicator width avoids any text reflow) */}
-              <ul className="mt-10 grid grid-cols-1 gap-2.5 border-y border-[#0B0B0A]/12 dark:border-white/12 py-7 sm:grid-cols-2">
-                {copy.capabilities.map((capability, idx) => {
-                  const isActive = activeCapIdx === idx;
-                  return (
-                    <li key={capability}>
+            {/* Interactive 6-item capabilities grid (fixed indicator width avoids any text reflow) */}
+            <ul className="mt-10 grid grid-cols-1 gap-2.5 border-y border-[#0B0B0A]/12 dark:border-white/12 py-7 sm:grid-cols-2">
+              {copy.capabilities.map((capability, idx) => {
+                const isActive = activeCapIdx === idx;
+                return (
+                  <li key={capability}>
+                    <StoryFocus rise={18} stagger={(idx % 2) * 18}>
                       <button
                         type="button"
                         onMouseEnter={() => setActiveCapIdx(idx)}
@@ -220,18 +228,17 @@ export function About({ copy }: AboutProps) {
                           }`}
                         />
                       </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                    </StoryFocus>
+                  </li>
+                );
+              })}
+            </ul>
 
-              {/* 4 key stats row with scroll-triggered count-up */}
-              <dl ref={statsRef} className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8">
-                {copy.stats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="group/stat relative pt-1 transition-transform duration-300 hover:-translate-y-0.5"
-                  >
+            {/* 4 key stats row with scroll-triggered count-up */}
+            <dl ref={statsRef} className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8">
+              {copy.stats.map((stat, idx) => (
+                <StoryFocus key={stat.label} rise={20} stagger={idx * 16}>
+                  <div className="group/stat relative pt-1 transition-transform duration-300 hover:-translate-y-0.5">
                     <dt className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0B0B0A] dark:text-white tabular-nums transition-colors duration-300 group-hover/stat:text-[#FF6B3D]">
                       <AnimatedStatValue value={stat.value} start={statsVisible} />
                     </dt>
@@ -239,11 +246,11 @@ export function About({ copy }: AboutProps) {
                       {stat.label}
                     </dd>
                   </div>
-                ))}
-              </dl>
-            </div>
+                </StoryFocus>
+              ))}
+            </dl>
           </div>
-        </StoryFocus>
+        </div>
       </div>
     </section>
   );

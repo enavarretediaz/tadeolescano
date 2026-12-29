@@ -59,7 +59,7 @@ export function Experience({ copy }: ExperienceProps) {
       className="relative scroll-mt-16 py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <StoryFocus>
+        <StoryFocus rise={24}>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="font-mono text-xs font-semibold uppercase tracking-[0.14em]">
@@ -88,30 +88,30 @@ export function Experience({ copy }: ExperienceProps) {
               <span className="tabular-nums font-semibold text-[#0B0B0A] dark:text-white">
                 {String(copy.items.length).padStart(2, '0')}
               </span>{' '}
-              companies · SaaS / B2C / Fintech
+              {copy.metaLabel}
             </div>
           </div>
+        </StoryFocus>
 
-          <div className="relative mt-12">
-            {/* Sliding magnetic hover surface rail */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 z-0 rounded-xl bg-white/90 dark:bg-white/[0.045] shadow-xs ring-1 ring-[#0B0B0A]/8 dark:ring-white/10 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hidden sm:block"
-              style={{
-                transform: `translate3d(0, ${highlight.top}px, 0)`,
-                height: `${highlight.height}px`,
-                opacity: highlight.visible ? 1 : 0,
-              }}
-            >
-              <span className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-[#FF6B3D]" />
-            </div>
+        <div className="relative mt-12">
+          {/* Sliding magnetic hover surface rail */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 z-0 rounded-xl bg-white/90 dark:bg-white/[0.045] shadow-xs ring-1 ring-[#0B0B0A]/8 dark:ring-white/10 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hidden sm:block"
+            style={{
+              transform: `translate3d(0, ${highlight.top}px, 0)`,
+              height: `${highlight.height}px`,
+              opacity: highlight.visible ? 1 : 0,
+            }}
+          >
+            <span className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-[#FF6B3D]" />
+          </div>
 
-            <ul
-              ref={listRef}
-              onMouseLeave={handleLeave}
-              className="relative z-10 border-t border-b border-[#0B0B0A]/12 dark:border-white/12 divide-y divide-[#0B0B0A]/10 dark:divide-white/10"
-            >
-
+          <ul
+            ref={listRef}
+            onMouseLeave={handleLeave}
+            className="relative z-10 border-t border-b border-[#0B0B0A]/12 dark:border-white/12 divide-y divide-[#0B0B0A]/10 dark:divide-white/10"
+          >
             {copy.items.map((item, idx) => {
               const isActive = hoveredIdx === idx;
               const isDimmed = hoveredIdx !== null && !isActive;
@@ -124,7 +124,7 @@ export function Experience({ copy }: ExperienceProps) {
                   }}
                   onMouseEnter={() => handleEnter(idx)}
                   onClick={() => setHoveredIdx((prev) => (prev === idx ? null : idx))}
-                  className={`group relative z-10 grid grid-cols-1 gap-2 py-5 sm:py-6 px-3 sm:px-5 sm:grid-cols-12 sm:items-center sm:gap-6 cursor-default transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  className={`group relative z-10 cursor-default transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isDimmed ? 'sm:opacity-40' : 'opacity-100'
                   } ${
                     isActive
@@ -132,71 +132,75 @@ export function Experience({ copy }: ExperienceProps) {
                       : ''
                   }`}
                 >
-                  {/* Company name with expanding dot & crisp rightward nudge */}
-                  <div className="flex items-center gap-3 sm:col-span-4">
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF6B3D] transition-all duration-300 ${
-                        isActive ? 'scale-125 opacity-100' : 'scale-75 opacity-30'
-                      }`}
-                    />
-                    <span
-                      className={`text-lg sm:text-xl font-semibold tracking-[-0.02em] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                        isActive
-                          ? 'text-[#FF6B3D] translate-x-1'
-                          : 'text-[#0B0B0A] dark:text-white translate-x-0'
-                      }`}
-                    >
-                      {item.company}
-                    </span>
-                  </div>
-
-                  {/* Role */}
-                  <span
-                    className={`text-sm sm:text-[15px] leading-snug sm:col-span-5 pl-[18px] sm:pl-0 transition-colors duration-300 ${
-                      isActive
-                        ? 'text-[#0B0B0A] dark:text-white'
-                        : 'text-[#0B0B0A]/70 dark:text-white/70'
-                    }`}
+                  <StoryFocus
+                    rise={18}
+                    className="grid grid-cols-1 gap-2 py-5 sm:py-6 px-3 sm:px-5 sm:grid-cols-12 sm:items-center sm:gap-6"
                   >
-                    {item.role}
-                  </span>
-
-                  {/* Right scope / impact note + animated rotating + glyph */}
-                  <div className="flex items-center justify-between sm:justify-end gap-3 pl-[18px] sm:pl-0 sm:col-span-3">
-                    {item.note ? (
+                    {/* Company name with expanding dot & crisp rightward nudge */}
+                    <div className="flex items-center gap-3 sm:col-span-4">
                       <span
-                        className={`font-mono text-xs transition-all duration-300 ${
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF6B3D] transition-all duration-300 ${
+                          isActive ? 'scale-125 opacity-100' : 'scale-75 opacity-30'
+                        }`}
+                      />
+                      <span
+                        className={`text-lg sm:text-xl font-semibold tracking-[-0.02em] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           isActive
-                            ? 'text-[#0B0B0A] dark:text-white font-medium'
-                            : 'text-[#FF6B3D]'
+                            ? 'text-[#FF6B3D] translate-x-1'
+                            : 'text-[#0B0B0A] dark:text-white translate-x-0'
                         }`}
                       >
-                        {item.note}
+                        {item.company}
                       </span>
-                    ) : (
-                      <span className="font-mono text-[11px] text-[#0B0B0A]/30 dark:text-white/30">
-                        —
-                      </span>
-                    )}
+                    </div>
 
+                    {/* Role */}
                     <span
-                      aria-hidden="true"
-                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      className={`text-sm sm:text-[15px] leading-snug sm:col-span-5 pl-[18px] sm:pl-0 transition-colors duration-300 ${
                         isActive
-                          ? 'border-[#FF6B3D] bg-[#FF6B3D]/12 text-[#FF6B3D] rotate-90 scale-105'
-                          : 'border-[#0B0B0A]/12 dark:border-white/12 text-[#0B0B0A]/35 dark:text-white/35 rotate-0 scale-100'
+                          ? 'text-[#0B0B0A] dark:text-white'
+                          : 'text-[#0B0B0A]/70 dark:text-white/70'
                       }`}
                     >
-                      <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                      {item.role}
                     </span>
-                  </div>
+
+                    {/* Right scope / impact note + animated rotating + glyph */}
+                    <div className="flex items-center justify-between sm:justify-end gap-3 pl-[18px] sm:pl-0 sm:col-span-3">
+                      {item.note ? (
+                        <span
+                          className={`font-mono text-xs transition-all duration-300 ${
+                            isActive
+                              ? 'text-[#0B0B0A] dark:text-white font-medium'
+                              : 'text-[#FF6B3D]'
+                          }`}
+                        >
+                          {item.note}
+                        </span>
+                      ) : (
+                        <span className="font-mono text-[11px] text-[#0B0B0A]/30 dark:text-white/30">
+                          —
+                        </span>
+                      )}
+
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                          isActive
+                            ? 'border-[#FF6B3D] bg-[#FF6B3D]/12 text-[#FF6B3D] rotate-90 scale-105'
+                            : 'border-[#0B0B0A]/12 dark:border-white/12 text-[#0B0B0A]/35 dark:text-white/35 rotate-0 scale-100'
+                        }`}
+                      >
+                        <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                      </span>
+                    </div>
+                  </StoryFocus>
                 </li>
               );
             })}
-            </ul>
-          </div>
-        </StoryFocus>
+          </ul>
+        </div>
       </div>
     </section>
   );
